@@ -160,6 +160,52 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1180px
 @media(max-width:600px){.autumn-leaf-layer{inset:-12px -7px -12px}.autumn-leaf{font-size:calc(var(--size) * .78)}}
 @media(prefers-reduced-motion:reduce){.autumn-leaf{animation:none;opacity:.35;transform:none}}
 
+
+/* Quiet life in the bookcase: tiny book-settling motions and warm shelf light */
+.shelf-row{position:relative;isolation:isolate;animation:shelfBreath 9s ease-in-out infinite}
+.shelf-row:nth-child(2){animation-delay:-2s}
+.shelf-row:nth-child(3){animation-delay:-4s}
+.shelf-row:nth-child(4){animation-delay:-6s}
+.shelf-row:nth-child(5){animation-delay:-8s}
+.shelf-row:after{
+ content:"";position:absolute;z-index:0;inset:0;pointer-events:none;opacity:0;
+ background:linear-gradient(108deg,transparent 0%,#f6dca00a 35%,#f8e6c51c 49%,#f6dca008 58%,transparent 100%);
+ background-size:220% 100%;animation:shelfGleam 17s ease-in-out infinite
+}
+.shelf-row:nth-child(2):after{animation-delay:-4s}
+.shelf-row:nth-child(3):after{animation-delay:-8s}
+.shelf-row:nth-child(4):after{animation-delay:-12s}
+.shelf-row:nth-child(5):after{animation-delay:-16s}
+.shelf-slot{z-index:1}
+.shelf-book{position:relative;z-index:1;will-change:translate,rotate,filter}
+.shelf-book:nth-child(4n){animation:bookSettle 7.8s ease-in-out -2s infinite}
+.shelf-book:nth-child(5n){animation:bookSettle 9.4s ease-in-out -5s infinite}
+.shelf-book:nth-child(7n){animation:bookSettle 8.6s ease-in-out -3.5s infinite}
+.shelf-book.year-book{animation:yearBookBreath 8.8s ease-in-out infinite}
+.shelf-book:hover,.shelf-book:focus-visible{z-index:4;animation-play-state:paused}
+@keyframes bookSettle{
+ 0%,100%{translate:0 0;rotate:0deg;filter:brightness(1)}
+ 42%{translate:0 -1.3px;rotate:.22deg;filter:brightness(1.025)}
+ 68%{translate:0 -.4px;rotate:-.16deg;filter:brightness(1.01)}
+}
+@keyframes yearBookBreath{
+ 0%,100%{translate:0 0;filter:brightness(1)}
+ 48%{translate:0 -1px;filter:brightness(1.035)}
+}
+@keyframes shelfBreath{
+ 0%,100%{box-shadow:0 8px 9px #24150e88,inset 0 -3px 0 #d1a57755}
+ 50%{box-shadow:0 9px 11px #24150e91,inset 0 -3px 0 #d1a57766}
+}
+@keyframes shelfGleam{
+ 0%,20%{background-position:140% 0;opacity:0}
+ 36%{opacity:.75}
+ 62%{background-position:-40% 0;opacity:.5}
+ 78%,100%{background-position:-40% 0;opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+ .shelf-row,.shelf-row:after,.shelf-book,.shelf-book.year-book{animation:none!important;will-change:auto}
+}
+
 </style></head>
 <body><main class="shell">
 <header class="top"><div class="brand">The Hidden Library</div><div class="actions"><button class="btn" id="homeBtn">Contents</button><button class="btn primary" id="editBtn">Edit mode</button></div></header>
