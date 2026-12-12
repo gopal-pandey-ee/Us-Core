@@ -180,7 +180,7 @@ function buildBookshelf(){
 }
 $("closeReveal").onclick=()=>{$("bookReveal").classList.remove("show");$("bookReveal").setAttribute("aria-hidden","true")};
 $("bookReveal").onclick=e=>{if(e.target.id==="bookReveal"){$("bookReveal").classList.remove("show");$("bookReveal").setAttribute("aria-hidden","true")}};
-$("openYearBook").onclick=()=>{$("revealBook").classList.add("opening");setTimeout(()=>{$("bookReveal").classList.remove("show");$("bookReveal").setAttribute("aria-hidden","true");$("revealBook").classList.remove("opening");$("libraryHome").classList.add("hide");$("readerView").classList.add("show");window.scrollTo({top:0,behavior:"smooth"})},720)};
+$("openYearBook").onclick=()=>{$("revealBook").classList.add("opening");setTimeout(()=>{$("bookReveal").classList.remove("show");$("bookReveal").setAttribute("aria-hidden","true");$("revealBook").classList.remove("opening");$("libraryHome").classList.add("hide");$("readerView").classList.add("show");window.scrollTo({top:0,behavior:"smooth"})},1080)};
 $("closeShelfMessage").onclick=()=>$("shelfMessage").classList.remove("show");
 $("shelfMessage").onclick=e=>{if(e.target.id==="shelfMessage")$("shelfMessage").classList.remove("show")};
 $("backToShelf").onclick=()=>{$("readerView").classList.remove("show");$("libraryHome").classList.remove("hide");window.scrollTo({top:0,behavior:"smooth"})};
