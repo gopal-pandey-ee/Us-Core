@@ -581,6 +581,31 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1180px
 }
 @media(prefers-reduced-motion:reduce){.bookcase:after{animation:none}}
 
+/* Tiny golden dust motes drifting through the bookshelf light */
+.bookcase{position:relative;isolation:isolate}
+.bookshelf-dust{
+ position:absolute;inset:5px 10px 8px;z-index:6;overflow:hidden;
+ pointer-events:none;border-radius:4px;
+ background:radial-gradient(ellipse at 50% 45%,#ffd98a08,transparent 68%);
+}
+.dust-mote{
+ position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);
+ display:block;border-radius:50%;
+ background:radial-gradient(circle,#fff3c9 0%,#f8d68a 42%,#d99a4b00 100%);
+ box-shadow:0 0 5px 1px #ffd98a66,0 0 11px #f5c87555;
+ opacity:0;transform:translate3d(0,8px,0) scale(.7);
+ animation:dustDrift var(--float) ease-in-out var(--wait) infinite alternate;
+}
+@keyframes dustDrift{
+ 0%{opacity:0;transform:translate3d(0,10px,0) scale(.65)}
+ 28%{opacity:var(--shine)}
+ 65%{opacity:calc(var(--shine)*.72)}
+ 100%{opacity:.08;transform:translate3d(var(--sway),-24px,0) scale(1.15)}
+}
+@media(prefers-reduced-motion:reduce){
+ .dust-mote{animation:none;opacity:.28;transform:none}
+}
+
 </style></head>
 <body><main class="shell">
 <header class="top"><div class="brand">The Hidden Library</div><div class="actions"><button class="btn" id="homeBtn">Contents</button><button class="btn primary" id="editBtn">Edit mode</button></div></header>
@@ -758,6 +783,21 @@ function buildBookshelf(){
  }
  html+='</div><div class="case-plinth" aria-hidden="true"><span></span></div>';
  caseEl.innerHTML=html;
+ const dust=document.createElement("div");
+ dust.className="bookshelf-dust";dust.setAttribute("aria-hidden","true");
+ for(let i=0;i<22;i++){
+  const mote=document.createElement("i");
+  mote.className="dust-mote";
+  mote.style.setProperty("--x",(4+(i*37)%92)+"%");
+  mote.style.setProperty("--y",(8+(i*29)%82)+"%");
+  mote.style.setProperty("--size",(2+(i%3))+"px");
+  mote.style.setProperty("--float",(7+(i*3)%9)+"s");
+  mote.style.setProperty("--wait",(-i*1.7)+"s");
+  mote.style.setProperty("--sway",((i%2?1:-1)*(8+(i*7)%22))+"px");
+  mote.style.setProperty("--shine",String(.35+(i%5)*.12));
+  dust.appendChild(mote);
+ }
+ caseEl.appendChild(dust);
  caseEl.querySelector("#yearBook").onclick=()=>{$("bookReveal").classList.add("show");$("bookReveal").setAttribute("aria-hidden","false")};
  caseEl.querySelectorAll(".shelf-book:not(.year-book)").forEach(b=>b.onclick=()=>{$("shelfMessage").classList.add("show")});
 }
