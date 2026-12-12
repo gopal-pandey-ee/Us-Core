@@ -36,6 +36,43 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1180px
 @media(max-width:520px){.bookcase{padding:12px 8px 16px}.shelf-row{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:8px 4px;border-bottom-width:10px}.shelf-slot{height:72px}.year-book{height:76px}.empty-book{height:58px}.turn-face{padding:25px 14px}}
 @media(prefers-reduced-motion:reduce){.turn-leaf{display:none!important}.year-book,.empty-book{transition:none}}
 
+
+/* Autumn storybook library: richly varied spines, oak shelves and drifting leaves */
+.library-home{position:relative;isolation:isolate}
+.library-home:before,.library-home:after{content:"🍂   ✦   🍁     🍂";position:absolute;z-index:-1;pointer-events:none;color:#d8a84c;opacity:.55;letter-spacing:28px;white-space:nowrap;font-size:20px;animation:leafDrift 18s linear infinite}
+.library-home:before{top:18%;left:-8%;transform:rotate(-12deg)}
+.library-home:after{top:72%;right:-18%;transform:rotate(9deg);animation-delay:-9s}
+@keyframes leafDrift{0%{translate:0 -12px;opacity:0}15%{opacity:.5}50%{translate:26px 32px}85%{opacity:.45}100%{translate:52px 70px;opacity:0}}
+.bookcase{position:relative;overflow:hidden;background:linear-gradient(180deg,#4c3629 0%,#654832 48%,#493326 100%);border:9px solid #67482f;box-shadow:0 22px 48px #39241640,inset 0 0 30px #1c100b55}
+.bookcase:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,#d8a96c18,transparent 58%),linear-gradient(90deg,#1b100b22,transparent 8%,transparent 92%,#1b100b33);z-index:2}
+.shelf-row{position:relative;z-index:1;grid-template-columns:repeat(15,minmax(0,1fr));gap:5px;min-height:126px;padding:14px 7px 9px;border-bottom:14px solid #a77a50;box-shadow:0 8px 9px #24150e88,inset 0 -3px 0 #d1a57755}
+.shelf-slot{height:105px;align-items:end}
+.shelf-book{--book:#45675f;width:100%;height:var(--book-height,88px);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;border:0;border-radius:3px 4px 1px 1px;padding:4px 2px 7px;background:linear-gradient(90deg,#17100b66,transparent 17%,#fff2 22%,transparent 34%,transparent 88%,#100b0855),var(--book);box-shadow:2px 4px 6px #1c100b99,inset 0 0 0 1px #fff2;transition:transform .25s,filter .25s,box-shadow .25s;transform-origin:bottom center}
+.shelf-book:before{content:"";position:absolute;top:8px;left:17%;right:17%;height:2px;background:#e7d3a477;box-shadow:0 4px 0 #e7d3a433}
+.shelf-book:after{content:"";position:absolute;bottom:7px;left:20%;right:20%;height:3px;border-top:1px solid #e8d6ae99;border-bottom:1px solid #e8d6ae55}
+.shelf-book:hover{transform:translateY(-7px) rotate(-1.5deg);filter:brightness(1.15);box-shadow:4px 12px 12px #160d09aa}
+.shelf-book span{position:relative;z-index:1;max-height:72%;overflow:hidden;writing-mode:vertical-rl;text-orientation:mixed;color:#f2e5c9;font:500 9px/1.1 'Cormorant Garamond',serif;letter-spacing:.04em;text-shadow:0 1px 2px #1b100b88;opacity:.82}
+.shelf-book:nth-child(3n) span{color:#f0d8a7}
+.shelf-book.year-book{height:104px;--book:#a94f43;box-shadow:3px 7px 13px #160d0baa,0 0 0 1px #e4c99a88}
+.shelf-book.year-book img{width:100%;height:100%;object-fit:cover;display:block}
+.shelf-book.year-book:after{inset:0;border:1px solid #f5dcb877;height:auto;left:0;right:0;bottom:0}
+.shelf-book:focus-visible{outline:2px solid #f7e3b7;outline-offset:3px}
+.shelf-heading h2{color:#54402f;font-size:40px}
+.shelf-heading p{color:#8d6d4e}
+.book-shell{background:linear-gradient(135deg,#78563d,#3d2b20);padding:17px;border-radius:8px 14px 14px 8px;box-shadow:0 24px 55px #39241630}
+.book-shell:after{content:"";position:absolute;left:50%;top:18px;bottom:18px;width:18px;transform:translateX(-50%);background:linear-gradient(90deg,#4a3020,#d6c09e 38%,#76543a 54%,#3c281d);opacity:.35;pointer-events:none}
+.spread{min-height:520px}
+.page{padding-top:46px;padding-bottom:48px}
+.page.right{box-shadow:inset 12px 0 18px #806b4a18,inset -1px 0 0 #fff8}
+.page-content{font-size:15px;line-height:2.05;letter-spacing:.005em}
+.page-label{font:italic 17px 'Cormorant Garamond',serif;letter-spacing:.02em;text-transform:none;color:#a66e62}
+.page-number{font-style:italic}
+.reveal-book{background:linear-gradient(90deg,#6c332d,#a95d4d 14%,#d8b99a 15%,#a95d4d 18%,#7b3c32)}
+.reveal-book img{object-position:center}
+@media(max-width:900px){.shelf-row{grid-template-columns:repeat(8,minmax(0,1fr));min-height:108px}.shelf-slot{height:88px}.shelf-book.year-book{height:88px}}
+@media(max-width:520px){.shelf-row{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;min-height:92px}.shelf-slot{height:74px}.shelf-book.year-book{height:76px}.shelf-book span{font-size:8px}.spread{min-height:420px}}
+@media(prefers-reduced-motion:reduce){.library-home:before,.library-home:after{animation:none;display:none}.shelf-book{transition:none}}
+
 </style></head>
 <body><main class="shell">
 <header class="top"><div class="brand">The Hidden Library</div><div class="actions"><button class="btn" id="homeBtn">Contents</button><button class="btn primary" id="editBtn">Edit mode</button></div></header>
@@ -87,7 +124,29 @@ async function load(){try{const db=await openDB();store=await new Promise((resol
 const key=(c,s)=>c+"-"+s;function currentKey(){return key(ci,si)}
 function render(){const c=chapters[ci],p=store.pages[currentKey()]||{};$("chapterTitle").textContent=c.title;$("spreadCount").textContent=(si+1)+" of "+c.items.length+" sections";$("leftLabel").textContent=c.items[si];$("rightLabel").textContent="";$("leftPage").innerHTML=p.left||"";$("rightPage").innerHTML=p.right||"";$("leftNo").textContent=(si*2+1);$("rightNo").textContent=(si*2+2);const total=chapters.reduce((n,ch)=>n+ch.items.length,0),progress=(chapters.slice(0,ci).reduce((n,ch)=>n+ch.items.length,0)+si)/(Math.max(1,total-1));const age=1-progress;const tone=(pageAge)=>{const a=Math.max(0,Math.min(1,pageAge));const mix=(x,y,t)=>Math.round(x+(y-x)*t);return 'rgb('+mix(255,211,a)+','+mix(253,185,a)+','+mix(247,145,a)+')'};document.querySelectorAll('.page').forEach((el,i)=>el.style.setProperty('--pageTone',tone(age+(i?0.015:0))));$("leftPage").contentEditable=editing;$("rightPage").contentEditable=editing;$("editorbar").classList.toggle("show",editing);$("chapterSongUrl").disabled=!editing;$("saveSongBtn").disabled=!editing;$("librarySongUrl").disabled=!editing;$("saveLibrarySongBtn").disabled=!editing;$("chapterSongUrl").value=store.chapterSongs[ci]||"";$("librarySongUrl").value=store.librarySong||"";const src=store.chapterSongs[ci]||"";$("chapterAudio").src=src;$("trackSub").textContent=src?"Chapter song ready":"Add a song for this chapter when you're ready."; $("libraryAudio").src=store.librarySong||"";document.querySelectorAll(".chapter-pill").forEach((b,i)=>b.classList.toggle("active",i===ci));document.querySelectorAll(".subnav button").forEach((b,i)=>b.classList.toggle("active",i===si))}
 
-function buildBookshelf(){const caseEl=$("bookcase");let html="";for(let row=0;row<5;row++){html+='<div class="shelf-row">';for(let col=0;col<15;col++){const n=row*15+col;if(n===0)html+='<div class="shelf-slot"><button class="year-book" id="yearBook" aria-label="Open Year 1"><img src="assets/year-1-cover.jpg" alt="Year 1 cover artwork"></button></div>';else html+='<div class="shelf-slot"><button class="empty-book" aria-label="Empty book space" data-empty="true"></button></div>';}html+='</div>';}caseEl.innerHTML=html;caseEl.querySelector("#yearBook").onclick=()=>{ $("bookReveal").classList.add("show");$("bookReveal").setAttribute("aria-hidden","false");};caseEl.querySelectorAll("[data-empty]").forEach(b=>b.onclick=()=>{$("shelfMessage").classList.add("show")});}
+function buildBookshelf(){
+ const caseEl=$("bookcase");
+ const palette=["#345b55","#b45e49","#d0a66b","#31516a","#8b493d","#55745f","#d8c59b","#76503a","#47736d","#b77c52","#394c58","#9a6a48","#6b7658","#d7b982","#7d4745"];
+ let html="";
+ for(let row=0;row<5;row++){
+  html+='<div class="shelf-row">';
+  for(let col=0;col<15;col++){
+   const n=row*15+col;
+   if(n===0){
+    html+='<div class="shelf-slot"><button class="shelf-book year-book" id="yearBook" aria-label="Open Year 1"><img src="assets/year-1-cover.jpg" alt="Year 1 cover artwork"></button></div>';
+   }else{
+    const color=palette[(n*7+row*3)%palette.length];
+    const height=66+((n*13+row*11)%34);
+    const label=["A little story","Our days","Keepsakes","The seasons","Letters","Memories","Little things","Us"][n%8];
+    html+='<div class="shelf-slot"><button class="shelf-book" style="--book:'+color+';--book-height:'+height+'px" aria-label="A story waiting to be written" title="A story waiting to be written"><span>'+label+'</span></button></div>';
+   }
+  }
+  html+='</div>';
+ }
+ caseEl.innerHTML=html;
+ caseEl.querySelector("#yearBook").onclick=()=>{$("bookReveal").classList.add("show");$("bookReveal").setAttribute("aria-hidden","false")};
+ caseEl.querySelectorAll(".shelf-book:not(.year-book)").forEach(b=>b.onclick=()=>{$("shelfMessage").classList.add("show")});
+}
 $("closeReveal").onclick=()=>{$("bookReveal").classList.remove("show");$("bookReveal").setAttribute("aria-hidden","true")};
 $("bookReveal").onclick=e=>{if(e.target.id==="bookReveal"){$("bookReveal").classList.remove("show");$("bookReveal").setAttribute("aria-hidden","true")}};
 $("openYearBook").onclick=()=>{$("revealBook").classList.add("opening");setTimeout(()=>{$("bookReveal").classList.remove("show");$("bookReveal").setAttribute("aria-hidden","true");$("revealBook").classList.remove("opening");$("libraryHome").classList.add("hide");$("readerView").classList.add("show");window.scrollTo({top:0,behavior:"smooth"})},720)};
