@@ -73,6 +73,36 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1180px
 @media(max-width:520px){.shelf-row{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;min-height:92px}.shelf-slot{height:74px}.shelf-book.year-book{height:76px}.shelf-book span{font-size:8px}.spread{min-height:420px}}
 @media(prefers-reduced-motion:reduce){.library-home:before,.library-home:after{animation:none;display:none}.shelf-book{transition:none}}
 
+
+/* Physical-book handling: hinged cover, paper thickness, curled turning leaf */
+.reveal-book{transform-style:preserve-3d;transform-origin:left center;overflow:visible;border-radius:3px 8px 8px 3px;box-shadow:12px 18px 28px #0009,5px 0 0 #e9ddc9,8px 0 0 #a78d6c,11px 0 0 #f3e9d7,14px 0 0 #6d4936}
+.reveal-book img{border-radius:3px 8px 8px 3px;backface-visibility:hidden}
+.reveal-spine{z-index:2;width:12%;box-shadow:inset -3px 0 5px #28170f55}
+.reveal-book.opening{animation:coverOpens 1.05s cubic-bezier(.48,.02,.22,1) forwards}
+@keyframes coverOpens{0%{transform:rotateY(0) scale(1)}35%{transform:rotateY(-28deg) scale(1.015)}72%{transform:rotateY(-112deg) scale(1.02)}100%{transform:rotateY(-158deg) scale(1.02);opacity:0}}
+.book-shell{transform-style:preserve-3d}
+.spread{overflow:visible;filter:drop-shadow(0 5px 6px #3523161c)}
+.page{overflow:hidden}
+.page.left{border-radius:3px 0 0 3px}
+.page.right{border-radius:0 3px 3px 0}
+.page:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 75%,#7a60401a 100%);opacity:.7}
+.page.right:after{background:linear-gradient(90deg,#7a60401a,transparent 24%)}
+.turn-leaf{width:50%;z-index:8;overflow:visible;transform-style:preserve-3d;will-change:transform;filter:drop-shadow(-3px 4px 5px #3c281d22)}
+.turn-leaf:before{content:"";position:absolute;z-index:3;top:0;right:0;width:0;height:0;border-top:0 solid transparent;border-left:0 solid transparent;border-bottom:44px solid #c9b99e;filter:drop-shadow(-2px 3px 2px #47332133);opacity:.8;transform-origin:top right}
+.turn-leaf.turn-next:before{animation:curlNext .88s ease-in-out forwards}
+.turn-leaf.turn-prev:before{left:0;right:auto;transform:scaleX(-1);animation:curlPrev .88s ease-in-out forwards}
+.turn-face{padding:40px clamp(18px,3vw,34px);background:linear-gradient(100deg,#c8b797 0%,#f8f0e3 9%,#fffaf0 62%,#e7dac5 100%);box-shadow:inset 9px 0 18px #654a2b16,inset -2px 0 5px #654a2b18;backface-visibility:hidden}
+.turn-face:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 58%,#80633c12 78%,#fff7 100%)}
+.turn-face.back{background:linear-gradient(90deg,#c6b392 0%,#f4ead9 12%,#fbf4e8 80%,#c6b392 100%);box-shadow:inset -10px 0 18px #654a2b18}
+.turn-face.back:before{content:"";position:absolute;inset:0 0 0 auto;width:9px;background:linear-gradient(90deg,transparent,#a88d6b55)}
+@keyframes curlNext{0%{border-top-width:0;border-left-width:0}40%{border-top-width:52px;border-left-width:48px}100%{border-top-width:0;border-left-width:0}}
+@keyframes curlPrev{0%{border-top-width:0;border-left-width:0}40%{border-top-width:52px;border-left-width:48px}100%{border-top-width:0;border-left-width:0}}
+@keyframes flipNext{0%{transform:rotateY(0) skewY(0);filter:brightness(1)}22%{transform:rotateY(-28deg) skewY(-1deg);filter:brightness(.94)}52%{transform:rotateY(-102deg) skewY(1deg);filter:brightness(.86)}78%{transform:rotateY(-151deg) skewY(0);filter:brightness(.96)}100%{transform:rotateY(-180deg);filter:brightness(1)}}
+@keyframes flipPrev{0%{transform:rotateY(0);filter:brightness(1)}22%{transform:rotateY(28deg);filter:brightness(.94)}52%{transform:rotateY(102deg);filter:brightness(.86)}78%{transform:rotateY(151deg);filter:brightness(.96)}100%{transform:rotateY(180deg);filter:brightness(1)}}
+.page-turn-hint{max-width:1000px;margin:9px auto 0;text-align:center;color:#9b8976;font:italic 13px 'Cormorant Garamond',serif}
+@media(max-width:700px){.turn-face{padding:25px 14px}.reveal-book{width:min(62vw,250px)}}
+@media(prefers-reduced-motion:reduce){.reveal-book.opening{animation:none;opacity:0}.turn-leaf{display:none!important}}
+
 </style></head>
 <body><main class="shell">
 <header class="top"><div class="brand">The Hidden Library</div><div class="actions"><button class="btn" id="homeBtn">Contents</button><button class="btn primary" id="editBtn">Edit mode</button></div></header>
@@ -101,6 +131,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1180px
 <article class="page"><div class="page-label" id="leftLabel"></div><div class="page-content" id="leftPage" contenteditable="false"></div><div class="page-number" id="leftNo">1</div></article>
 <article class="page right"><div class="page-label" id="rightLabel"></div><div class="page-content" id="rightPage" contenteditable="false"></div><div class="page-number" id="rightNo">2</div></article>
 </div></section>
+<p class="page-turn-hint">Turn a page with the arrows, tap either page edge, or swipe across the book.</p>
 <div class="actions" style="justify-content:center;margin:18px auto"><button class="btn" id="prevBtn">← Previous spread</button><button class="btn" id="nextBtn">Next spread →</button></div>
 <section class="player"><div><strong id="trackHeading">Chapter song</strong><small id="trackSub">Add a song for this chapter when you're ready.</small></div><div class="player-controls"><input type="url" id="chapterSongUrl" placeholder="Paste chapter song URL in edit mode" disabled><button class="btn" id="saveSongBtn" disabled>Set song</button></div><audio id="chapterAudio" controls preload="none"></audio></section>
 <section class="player"><div><strong>Library soundtrack</strong><small>A song that can accompany the whole library.</small></div><div class="player-controls"><input type="url" id="librarySongUrl" placeholder="Paste library song URL in edit mode" disabled><button class="btn" id="saveLibrarySongBtn" disabled>Set song</button></div><audio id="libraryAudio" controls preload="none"></audio></section>
@@ -156,12 +187,60 @@ $("backToShelf").onclick=()=>{$("readerView").classList.remove("show");$("librar
 
 function buildNav(){$("chapters").innerHTML=chapters.map((c,i)=>'<button class="chapter-pill" data-c="'+i+'">'+(i+1)+'. '+c.title+'</button>').join("");$("chapters").querySelectorAll("button").forEach(b=>b.onclick=()=>{ci=+b.dataset.c;si=0;render();buildSubnav()});buildSubnav()}
 function buildSubnav(){$("subnav").innerHTML=chapters[ci].items.map((x,i)=>'<button data-s="'+i+'">'+(i+1)+'. '+x+'</button>').join("");$("subnav").querySelectorAll("button").forEach(b=>b.onclick=()=>{si=+b.dataset.s;render()});render()}
-let flipping=false;function turnSpread(dir){if(flipping)return;const next=dir==="next"?(si<chapters[ci].items.length-1?si+1:ci<chapters.length-1?0:si):(si>0?si-1:ci>0?chapters[ci-1].items.length-1:si);if(next===si&&((dir==="next"&&ci===chapters.length-1)||(dir==="prev"&&ci===0)))return;const leaf=document.createElement("div");leaf.className="turn-leaf "+(dir==="next"?"turn-next":"turn-prev");const source=dir==="next"?$("rightPage"):$("leftPage");leaf.innerHTML='<div class="turn-face">'+source.innerHTML+'</div><div class="turn-face back"></div>';document.querySelector(".spread").appendChild(leaf);flipping=true;setTimeout(()=>{if(dir==="next"){if(si<chapters[ci].items.length-1)si++;else{ci++;si=0;buildSubnav()}}else{if(si>0)si--;else{ci--;si=chapters[ci].items.length-1;buildSubnav()}}leaf.remove();flipping=false;render()},900)}
+let flipping=false;
+function turnSpread(dir){
+ if(flipping||editing)return;
+ const atEnd=dir==="next"&&ci===chapters.length-1&&si===chapters[ci].items.length-1;
+ const atStart=dir==="prev"&&ci===0&&si===0;
+ if(atEnd||atStart)return;
+ const leaf=document.createElement("div");
+ leaf.className="turn-leaf "+(dir==="next"?"turn-next":"turn-prev");
+ const source=dir==="next"?$("rightPage"):$("leftPage");
+ const front=document.createElement("div");front.className="turn-face";front.innerHTML=source.innerHTML;
+ const back=document.createElement("div");back.className="turn-face back";
+ leaf.append(front,back);document.querySelector(".spread").appendChild(leaf);
+ flipping=true;
+ const duration=880;
+ setTimeout(()=>{
+  if(dir==="next"){
+   if(si<chapters[ci].items.length-1)si++;
+   else{ci++;si=0;buildSubnav()}
+  }else{
+   if(si>0)si--;
+   else{ci--;si=chapters[ci].items.length-1;buildSubnav()}
+  }
+  leaf.remove();flipping=false;render();
+ },duration);
+}
 function persistPage(){store.pages[currentKey()]={left:$("leftPage").innerHTML,right:$("rightPage").innerHTML};save()}
 $("editBtn").onclick=()=>{editing=!editing;$("editBtn").textContent=editing?"Finish editing":"Edit mode";render()};
 $("leftPage").addEventListener("input",persistPage);$("rightPage").addEventListener("input",persistPage);
 $("prevBtn").onclick=()=>turnSpread("prev");
+
 $("nextBtn").onclick=()=>turnSpread("next");
+// Tap near the outer page edge to turn it, like lifting a page corner.
+document.querySelector(".spread").addEventListener("click",e=>{
+ if(editing||flipping||e.target.closest("a,button,video,audio"))return;
+ const rect=e.currentTarget.getBoundingClientRect(),x=e.clientX-rect.left;
+ if(x>rect.width*.78)turnSpread("next");
+ else if(x<rect.width*.22)turnSpread("prev");
+});
+// A gentle horizontal swipe also turns the spread on touch screens.
+let touchStart=null;
+document.querySelector(".spread").addEventListener("pointerdown",e=>{
+ if(editing||e.pointerType==="mouse")return;
+ touchStart={x:e.clientX,y:e.clientY};
+});
+document.querySelector(".spread").addEventListener("pointerup",e=>{
+ if(!touchStart||editing)return;
+ const dx=e.clientX-touchStart.x,dy=e.clientY-touchStart.y;touchStart=null;
+ if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.25)turnSpread(dx<0?"next":"prev");
+});
+document.addEventListener("keydown",e=>{
+ if(!$("readerView").classList.contains("show")||editing||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==="ArrowRight"){e.preventDefault();turnSpread("next")}
+ if(e.key==="ArrowLeft"){e.preventDefault();turnSpread("prev")}
+});
 $("homeBtn").onclick=()=>{ci=0;si=0;buildSubnav();window.scrollTo({top:0,behavior:"smooth"})};
 $("clearBtn").onclick=()=>{if(confirm("Clear the writing on this spread?")){$("leftPage").innerHTML="";$("rightPage").innerHTML="";persistPage()}};
 $("writeBtn").onclick=()=>{$("leftPage").focus()};
