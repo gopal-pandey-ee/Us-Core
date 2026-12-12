@@ -260,6 +260,26 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1180px
 .forest-window[data-season="spring"] .window-forest{filter:hue-rotate(13deg) saturate(1.2)}
 .forest-window[data-season="summer"] .window-forest{filter:saturate(1.25) brightness(1.08)}
 .forest-window[data-phase="night"] .window-sun{opacity:.15}
+.forest-window{--sun-x:72%;--sun-y:15%;--sunlight:.7}
+.forest-window:after{content:"";position:absolute;z-index:2;inset:0;pointer-events:none;opacity:0;transition:opacity 1.5s;background:repeating-linear-gradient(108deg,transparent 0 7px,#dceaf0a8 8px,#dceaf0a8 9px,transparent 10px 17px);background-size:100% 150%;mix-blend-mode:screen}
+.forest-window[data-weather="rain"]:after,.forest-window[data-weather="storm"]:after{opacity:.42;animation:windowRain .7s linear infinite}
+.forest-window[data-weather="snow"]:after{opacity:.75;background:radial-gradient(circle,#fff 0 1px,transparent 2px),radial-gradient(circle,#fff9 0 1.5px,transparent 2.5px);background-size:37px 41px,61px 57px;animation:windowSnow 9s linear infinite}
+.forest-window[data-weather="storm"]{--sky1:#465367;--sky2:#777b83}
+.forest-window[data-weather="rain"]{--sky1:#718995;--sky2:#a9b5b1}
+.forest-window[data-weather="cloudy"]{--sunlight:.28}
+.forest-window[data-phase="night"]{--sunlight:.12}
+.forest-window[data-season="autumn"]{--forest:#76523b}
+.forest-window[data-season="winter"]{--forest:#89969a}
+.forest-window[data-season="spring"]{--forest:#66845d}
+.forest-window[data-season="summer"]{--forest:#3d6748}
+.window-forest{background:linear-gradient(180deg,transparent 0 12%,color-mix(in srgb,var(--forest) 78%,#82977a) 70%,var(--forest) 100%)}
+.forest-window[data-season="winter"] .window-hills{filter:grayscale(.55) brightness(1.35)}
+.forest-window[data-season="autumn"] .window-hills{filter:hue-rotate(-18deg) saturate(1.2)}
+.forest-window[data-phase="night"] .window-hills,.forest-window[data-phase="night"] .window-forest{filter:brightness(.48) saturate(.7)}
+.forest-window[data-phase="dawn"] .window-sun,.forest-window[data-phase="dusk"] .window-sun{filter:blur(3px) saturate(1.3)}
+@keyframes windowRain{to{background-position:-18px 42px}}
+@keyframes windowSnow{to{background-position:24px 70px,-20px 54px}}
+
 @media(max-width:600px){.forest-window{border-width:7px;height:220px}.window-info{align-items:flex-start;flex-direction:column}.window-caption{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.window-cloud{animation:none}.forest-window,.window-sun,.window-forest{transition:none}}
 
@@ -274,7 +294,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1180px
   <div class="window-glass"></div><div class="window-mullion"></div>
   <div class="window-caption" id="windowCaption">A quiet forest, just beyond our window</div>
  </section>
- <div class="window-info"><div><strong id="windowMood">A little autumn afternoon</strong><div id="windowStatus" aria-live="polite">The forest is waiting outside.</div></div><button class="window-enable" id="enableWeather">Use my local daylight & weather</button></div>
+ <div class="window-info"><div><strong id="windowMood">A little autumn afternoon</strong><div id="windowStatus" aria-live="polite">The forest is waiting outside.</div></div><button class="window-enable" id="enableWeather">Let the forest follow my local sky</button></div>
  <div class="bookcase" id="bookcase" aria-label="Bookshelf"></div>
  <div class="autumn-leaf-layer" id="autumnLeaves" aria-hidden="true"></div>
 </section>
@@ -325,47 +345,71 @@ function render(){const c=chapters[ci],p=store.pages[currentKey()]||{};$("chapte
 const seasonFor=(date,lat)=>{
  const m=date.getMonth()+1,north=lat>=0;
  if(north)return m>=3&&m<=5?"spring":m>=6&&m<=8?"summer":m>=9&&m<=11?"autumn":"winter";
- return m>=9&&m<=11?"spring":m>=12||m<=2?"summer":m>=3&&m<=5?"autumn":"winter";
+ return m>=9&&m<=11?"spring":m===12||m<=2?"summer":m>=3&&m<=5?"autumn":"winter";
 };
 function weatherLabel(code){
  if(code===0)return ["clear","Clear skies"];
- if([1,2].includes(code))return ["cloudy","A few soft clouds"];
- if(code===3)return ["cloudy","Overcast skies"];
- if([45,48].includes(code))return ["cloudy","Misty and quiet"];
- if([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code))return ["rain","Rain falling outside"];
- if([95,96,99].includes(code))return ["storm","A little storm beyond the glass"];
- if([71,73,75,77,85,86].includes(code))return ["cloudy","Snow drifting through the forest"];
+ if([1,2,3].includes(code))return ["cloudy",code===3?"A softly overcast sky":"A few soft clouds"];
+ if([45,48].includes(code))return ["cloudy","Mist is resting over the trees"];
+ if([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code))return ["rain","Rain is passing through the forest"];
+ if([95,96,99].includes(code))return ["storm","A distant storm gathers beyond the trees"];
+ if([71,73,75,77,85,86].includes(code))return ["snow","Snow is drifting through the forest"];
  return ["cloudy","A changing sky"];
 }
-function setWindowMood({phase="day",weather="clear",season="autumn",caption,status,mood}={}){
+let windowSunrise=null,windowSunset=null,windowLatitude=null,windowRefreshTimer=null,windowClockTimer=null;
+function updateWindowClock(){
+ const w=$("forestWindow");if(!w||!windowSunrise||!windowSunset)return;
+ const now=new Date(),rise=new Date(windowSunrise),set=new Date(windowSunset);
+ const daylight=Math.max(1,set-rise),elapsed=now-rise,progress=Math.max(0,Math.min(1,elapsed/daylight));
+ let phase=now<rise?"night":now>set?"night":progress<.13?"dawn":progress>.87?"dusk":"day";
+ if(Math.abs(now-rise)<45*60000)phase="dawn";
+ if(Math.abs(now-set)<45*60000)phase="dusk";
+ const x=8+progress*84,y=10+Math.sin(progress*Math.PI)*43;
+ w.style.setProperty("--sun-x",x+"%");
+ w.style.setProperty("--sun-y",y+"%");
+ w.dataset.phase=phase;
+ const timeLabel={dawn:"morning",day:"day",dusk:"evening",night:"night"}[phase];
+ const moodSeason=w.dataset.season||"autumn";
+ $("windowMood").textContent="A little "+moodSeason+" "+timeLabel;
+}
+function setWindowMood({phase="day",weather="clear",season="autumn",caption,status}={}){
  const w=$("forestWindow");if(!w)return;
  w.dataset.phase=phase;w.dataset.weather=weather;w.dataset.season=season;
  $("windowCaption").textContent=caption||"A quiet forest, just beyond our window";
- $("windowMood").textContent=mood||("A little "+season+" "+(phase==="night"?"night":phase==="dawn"?"morning":phase==="dusk"?"evening":"day"));
  $("windowStatus").textContent=status||"The forest is waiting outside.";
 }
 async function loadLocalWindow(lat,lon){
  const url="https://api.open-meteo.com/v1/forecast?latitude="+encodeURIComponent(lat)+"&longitude="+encodeURIComponent(lon)+"&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,wind_speed_10m&daily=sunrise,sunset&forecast_days=1&timezone=auto";
  const response=await fetch(url);if(!response.ok)throw new Error("Weather unavailable");
  const data=await response.json(),c=data.current,d=data.daily;
- const now=c.time, sunrise=d.sunrise[0],sunset=d.sunset[0];
- const mins=(a,b)=>Math.abs(new Date(a).getTime()-new Date(b).getTime())/60000;
- let phase=Number(c.is_day)?"day":"night";
- if(mins(now,sunrise)<45)phase="dawn";
- else if(mins(now,sunset)<45)phase="dusk";
- const [weather,label]=weatherLabel(c.weather_code);
- const season=seasonFor(new Date(c.time),lat);
- const caption=weather==="rain"||weather==="storm"?"Rain whispers through the trees":weather==="cloudy"?"Clouds wander above the forest":phase==="night"?"The forest rests beneath the evening sky":"A quiet forest, just beyond our window";
- setWindowMood({phase,weather,season,caption,mood:"A little "+season+" "+({dawn:"morning",day:"day",dusk:"evening",night:"night"}[phase]),status:label+" · "+Math.round(c.temperature_2m)+"°C · Sunrise "+sunrise.slice(11,16)+" · Sunset "+sunset.slice(11,16)});
- $("enableWeather").textContent="Refresh local conditions";
+ windowSunrise=d.sunrise[0];windowSunset=d.sunset[0];windowLatitude=lat;
+ const season=seasonFor(new Date(c.time),lat),[weather,label]=weatherLabel(c.weather_code);
+ const phase=Number(c.is_day)?"day":"night";
+ const caption=weather==="rain"||weather==="storm"?"Rain whispers through the trees":weather==="snow"?"A quiet snowfall softens the forest":weather==="cloudy"?"Clouds wander above the forest":phase==="night"?"The forest rests beneath the evening sky":"Sunlight wanders through the trees";
+ setWindowMood({phase,weather,season,caption,status:label+" · "+Math.round(c.temperature_2m)+"°C · Sunrise "+windowSunrise.slice(11,16)+" · Sunset "+windowSunset.slice(11,16)});
+ updateWindowClock();
+ $("enableWeather").textContent="Refresh my local sky";
 }
 function enableLocalWindow(){
- $("windowStatus").textContent="Waiting for location permission…";
- if(!navigator.geolocation){$("windowStatus").textContent="Location isn't available in this browser. The seasonal forest remains on.";return}
+ const button=$("enableWeather");
+ button.disabled=true;button.textContent="Finding your local sky…";
+ $("windowStatus").textContent="Waiting for your location permission…";
+ if(!navigator.geolocation){$("windowStatus").textContent="Location isn't available here. The storybook forest will stay on.";button.disabled=false;button.textContent="Try local sky again";return}
  navigator.geolocation.getCurrentPosition(async pos=>{
-  try{await loadLocalWindow(pos.coords.latitude,pos.coords.longitude)}
-  catch(e){$("windowStatus").textContent="Couldn't load local weather just now. The forest remains peaceful."; }
- },()=>{$("windowStatus").textContent="Location wasn't shared. The forest remains in its storybook season."},{enableHighAccuracy:false,timeout:10000,maximumAge:1800000});
+  const lat=pos.coords.latitude,lon=pos.coords.longitude;
+  try{
+   await loadLocalWindow(lat,lon);
+   if(windowRefreshTimer)clearInterval(windowRefreshTimer);
+   if(windowClockTimer)clearInterval(windowClockTimer);
+   windowRefreshTimer=setInterval(()=>{if(!document.hidden)loadLocalWindow(lat,lon).catch(()=>{});},30*60*1000);
+   windowClockTimer=setInterval(updateWindowClock,60*1000);
+   document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadLocalWindow(lat,lon).catch(()=>{});});
+  }catch(e){$("windowStatus").textContent="The local sky couldn't be reached just now. The forest stays peaceful.";button.textContent="Try local sky again"}
+  button.disabled=false;
+ },()=>{
+  $("windowStatus").textContent="Location wasn't shared, so the forest will keep its gentle storybook sky.";
+  button.disabled=false;button.textContent="Try local sky again";
+ },{enableHighAccuracy:false,timeout:12000,maximumAge:1800000});
 }
 $("enableWeather").addEventListener("click",enableLocalWindow);
 function buildAutumnLeaves(){
