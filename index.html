@@ -533,6 +533,54 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1180px
  .case-plinth:before,.case-plinth:after{width:15px}
 }
 
+
+/* Warm enchanted light across the Hidden Library bookcase */
+.bookcase{
+ position:relative;
+ isolation:isolate;
+ background:
+  radial-gradient(ellipse at 50% 0%,#f6d69a38 0%,transparent 48%),
+  linear-gradient(115deg,#806044 0%,#60452f 38%,#493326 72%,#76543a 100%)!important;
+ box-shadow:0 18px 42px #1d120d66,inset 0 0 30px #24150d66,inset 0 1px 0 #f8dba655,0 0 34px #e8b96a20!important;
+}
+.bookcase:before{
+ content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
+ background:
+  radial-gradient(ellipse at 50% 4%,#ffe6b52b 0%,transparent 36%),
+  radial-gradient(ellipse at 4% 48%,#e7ae6430 0%,transparent 32%),
+  radial-gradient(ellipse at 96% 48%,#e7ae6430 0%,transparent 32%),
+  linear-gradient(180deg,#ffe7b00d,transparent 24%,transparent 78%,#f0bd7620);
+ mix-blend-mode:screen;opacity:.9;
+}
+.bookcase:after{
+ content:"";position:absolute;left:8%;right:8%;top:0;height:34px;z-index:5;pointer-events:none;
+ background:linear-gradient(180deg,#ffe6b566,transparent);
+ filter:blur(9px);opacity:.55;animation:bookcaseGlow 8s ease-in-out infinite alternate;
+}
+.case-interior{position:relative;z-index:1}
+.case-crown,.case-plinth{filter:drop-shadow(0 0 7px #f2c77b26)}
+.case-crown{box-shadow:0 5px 15px #1b100a88,0 0 16px #e9bd7626,inset 0 1px 0 #ffe5b477}
+.case-plinth{box-shadow:0 9px 18px #1b100a99,0 0 14px #e9bd7620,inset 0 1px 0 #ffe5b455}
+.case-interior .shelf-row{
+ background:
+  radial-gradient(ellipse at 50% 0%,#ffdfa12b 0%,transparent 68%),
+  linear-gradient(180deg,#3e2c2222,transparent 65%)!important;
+ box-shadow:0 7px 8px #28180f66,0 -1px 12px #f2c77b13,inset 0 8px 18px #f7d18a0b!important;
+}
+.case-interior .shelf-row:nth-child(odd){filter:brightness(1.045)}
+.case-interior .shelf-row:nth-child(even){filter:brightness(.99)}
+.shelf-book:not(.year-book){
+ box-shadow:2px 4px 8px #1d110b99,0 0 8px #f4c77a18,inset 1px 0 0 #fff4b0aa!important;
+}
+.year-book{
+ box-shadow:3px 5px 10px #1e120e99,0 0 13px #f6cf8155!important;
+}
+@keyframes bookcaseGlow{
+ from{opacity:.32;transform:translateY(0)}
+ to{opacity:.72;transform:translateY(5px)}
+}
+@media(prefers-reduced-motion:reduce){.bookcase:after{animation:none}}
+
 </style></head>
 <body><main class="shell">
 <header class="top"><div class="brand">The Hidden Library</div><div class="actions"><button class="btn" id="homeBtn">Contents</button><button class="btn primary" id="editBtn">Edit mode</button></div></header>
