@@ -103,6 +103,47 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1180px
 @media(max-width:700px){.turn-face{padding:25px 14px}.reveal-book{width:min(62vw,250px)}}
 @media(prefers-reduced-motion:reduce){.reveal-book.opening{animation:none;opacity:0}.turn-leaf{display:none!important}}
 
+
+/* Warm archival paper: fine fibres, soft age variation and imperfect cut edges */
+.spread{align-items:stretch;position:relative;isolation:isolate;padding:0 2px 7px}
+.page{
+ background-color:#fbf5e9!important;
+ background-image:
+  radial-gradient(ellipse at 18% 12%,#b79b6b12 0%,transparent 42%),
+  radial-gradient(ellipse at 82% 88%,#a47c5010 0%,transparent 38%),
+  repeating-linear-gradient(3deg,#7d684006 0px,#7d684006 1px,transparent 1px,transparent 5px),
+  repeating-linear-gradient(91deg,#8e795006 0px,#8e795006 1px,transparent 1px,transparent 7px),
+  linear-gradient(90deg,#e9ddc9 0%,#fbf5e9 10%,#fffaf1 48%,#f8f0e2 100%)!important;
+ box-shadow:0 2px 2px #38241616,0 5px 0 -2px #e7dcc8,0 7px 0 -4px #d7c9b2;
+}
+.page.right{
+ background-image:
+  radial-gradient(ellipse at 77% 14%,#b79b6b12 0%,transparent 42%),
+  radial-gradient(ellipse at 12% 86%,#a47c5010 0%,transparent 38%),
+  repeating-linear-gradient(-2deg,#7d684006 0px,#7d684006 1px,transparent 1px,transparent 5px),
+  repeating-linear-gradient(89deg,#8e795006 0px,#8e795006 1px,transparent 1px,transparent 7px),
+  linear-gradient(90deg,#f8f0e2 0%,#fffaf1 52%,#fbf5e9 90%,#e9ddc9 100%)!important;
+}
+.page:before{
+ content:"";position:absolute;z-index:-1;pointer-events:none;left:3px;right:5px;bottom:-5px;height:8px;
+ background:repeating-linear-gradient(0deg,#d5c6ae 0px,#d5c6ae 1px,#f4ead8 1px,#f4ead8 2px);
+ clip-path:polygon(0 8%,8% 0,17% 12%,27% 3%,38% 14%,48% 2%,58% 11%,69% 0,79% 12%,90% 3%,100% 10%,100% 100%,0 100%);
+ opacity:.9;filter:drop-shadow(0 2px 1px #3c281d22)
+}
+.page.right:before{
+ left:5px;right:3px;
+ clip-path:polygon(0 10%,10% 2%,20% 13%,31% 0,41% 12%,52% 3%,62% 15%,73% 1%,84% 12%,94% 0,100% 8%,100% 100%,0 100%)
+}
+.page:after{
+ content:"";position:absolute;z-index:1;inset:0;pointer-events:none;opacity:.55;
+ background:radial-gradient(ellipse at 50% 50%,transparent 55%,#9d805015 100%),linear-gradient(90deg,#8e6f4a0c,transparent 18%,transparent 82%,#8e6f4a0b)
+}
+.page.right:after{background:radial-gradient(ellipse at 50% 50%,transparent 55%,#9d805015 100%),linear-gradient(90deg,#8e6f4a0b,transparent 18%,transparent 82%,#8e6f4a0c)}
+.page-label,.page-content,.page-number{position:relative;z-index:2}
+.page{border-radius:2px 1px 3px 2px}
+.page.right{border-radius:1px 2px 2px 3px}
+@media(prefers-reduced-motion:reduce){.page{scroll-behavior:auto}}
+
 </style></head>
 <body><main class="shell">
 <header class="top"><div class="brand">The Hidden Library</div><div class="actions"><button class="btn" id="homeBtn">Contents</button><button class="btn primary" id="editBtn">Edit mode</button></div></header>
