@@ -239,6 +239,31 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1180px
  repeating-linear-gradient(90deg,transparent 0 5%,#304d3d00 5.2% 6%,transparent 6.2% 9%),
  linear-gradient(180deg,transparent 0 12%,#506b50 70%,#344c3b 100%);
  clip-path:polygon(0 35%,4% 16%,8% 37%,13% 7%,18% 38%,23% 17%,28% 43%,34% 8%,39% 38%,45% 18%,50% 40%,56% 5%,62% 37%,68% 14%,74% 42%,80% 8%,86% 39%,92% 15%,97% 38%,100% 20%,100% 100%,0 100%);opacity:.88;transition:filter 2s}
+
+/* Four seasonal paintings layered into the distant forest */
+.window-seasonal-canopy{position:absolute;z-index:1;inset:22% 0 0;pointer-events:none;opacity:.88;transition:opacity 2s ease,filter 2s ease;background-repeat:no-repeat;background-size:100% 100%;
+ background-image:
+ radial-gradient(ellipse at 8% 25%,var(--leaf-a) 0 8%,transparent 8.7%),
+ radial-gradient(ellipse at 21% 12%,var(--leaf-b) 0 10%,transparent 10.7%),
+ radial-gradient(ellipse at 35% 24%,var(--leaf-a) 0 9%,transparent 9.7%),
+ radial-gradient(ellipse at 54% 13%,var(--leaf-b) 0 11%,transparent 11.7%),
+ radial-gradient(ellipse at 72% 22%,var(--leaf-a) 0 10%,transparent 10.7%),
+ radial-gradient(ellipse at 91% 14%,var(--leaf-b) 0 12%,transparent 12.7%),
+ linear-gradient(90deg,transparent 8%,#594735 8.4% 9%,transparent 9.4% 20%,#594735 20.4% 21%,transparent 21.4% 35%,#594735 35.4% 36%,transparent 36.4% 54%,#594735 54.4% 55%,transparent 55.4% 72%,#594735 72.4% 73%,transparent 73.4% 91%,#594735 91.4% 92%,transparent 92.4%)}
+.forest-window[data-season="spring"]{--leaf-a:#8fae72;--leaf-b:#e7a9ae;--hill-a:#9ab18a;--hill-b:#6f8b69}
+.forest-window[data-season="summer"]{--leaf-a:#3f7148;--leaf-b:#5d8b50;--hill-a:#66865c;--hill-b:#3e6748}
+.forest-window[data-season="autumn"]{--leaf-a:#b96d3e;--leaf-b:#d6a14e;--hill-a:#a77b54;--hill-b:#76523b}
+.forest-window[data-season="winter"]{--leaf-a:#a9b8b5;--leaf-b:#d6ddd8;--hill-a:#aab5b1;--hill-b:#7d9290}
+.forest-window[data-season="winter"] .window-seasonal-canopy{opacity:.48;background-image:
+ linear-gradient(78deg,transparent 0 8%,#5e625d 8.3% 8.8%,transparent 9.1% 20%,#666b67 20.3% 20.8%,transparent 21.1% 35%,#5e625d 35.3% 35.8%,transparent 36.1% 54%,#666b67 54.3% 54.8%,transparent 55.1% 72%,#5e625d 72.3% 72.8%,transparent 73.1% 91%,#666b67 91.3% 91.8%,transparent 92.1%),
+ radial-gradient(ellipse at 9% 25%,#dfe7e4 0 5%,transparent 5.7%),radial-gradient(ellipse at 21% 12%,#e8eeeb 0 6%,transparent 6.7%),radial-gradient(ellipse at 54% 13%,#e8eeeb 0 6%,transparent 6.7%),radial-gradient(ellipse at 91% 14%,#dfe7e4 0 7%,transparent 7.7%)}
+.forest-window[data-season="spring"] .window-seasonal-canopy{filter:saturate(1.05)}
+.forest-window[data-season="autumn"] .window-seasonal-canopy{filter:saturate(1.12)}
+.forest-window[data-season="winter"] .window-forest{opacity:.48}
+.forest-window[data-season="winter"] .window-hills{filter:grayscale(.65) brightness(1.25)}
+.forest-window[data-season="autumn"] .window-hills{filter:sepia(.24) saturate(1.08)}
+.forest-window[data-season="spring"] .window-hills{filter:saturate(1.12) brightness(1.06)}
+.forest-window[data-season="summer"] .window-hills{filter:saturate(1.22)}
 .window-glass{position:absolute;inset:0;background:linear-gradient(110deg,#fff5,transparent 26%,transparent 75%,#fff2);pointer-events:none}
 .window-mullion{position:absolute;z-index:3;inset:0;pointer-events:none}
 .window-mullion:before{content:"";position:absolute;top:0;bottom:0;left:50%;width:9px;transform:translateX(-50%);background:linear-gradient(90deg,#543b2c,#c39a6d 45%,#62452f);box-shadow:0 0 5px #30201566}
@@ -318,7 +343,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1180px
 <section class="library-home" id="libraryHome" data-light-phase="day" data-light-weather="clear">
  <div class="shelf-heading"><h2>Our little bookshelf</h2><p>One story begins here. The others are waiting for us.</p></div>
  <section class="forest-window" id="forestWindow" data-phase="day" data-weather="clear" data-season="autumn" aria-label="A view into the forest">
-  <div class="window-sky"><div class="window-sun"></div><div class="window-cloud"></div><div class="window-cloud"></div><div class="window-hills"></div><div class="window-forest"></div></div>
+  <div class="window-sky"><div class="window-sun"></div><div class="window-cloud"></div><div class="window-cloud"></div><div class="window-hills"></div><div class="window-forest"></div><div class="window-seasonal-canopy" aria-hidden="true"></div></div>
   <div class="window-glass"></div><div class="window-mullion"></div><div class="window-light-rays" aria-hidden="true"></div>
   <div class="window-curtains" aria-hidden="true"><div class="curtain-rod"></div><div class="curtain-panel curtain-left"></div><div class="curtain-panel curtain-right"></div></div>
   <div class="window-caption" id="windowCaption">A quiet forest, just beyond our window</div>
