@@ -336,6 +336,82 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1180px
 @media(max-width:600px){.forest-window{border-width:7px;height:220px}.window-info{align-items:flex-start;flex-direction:column}.window-caption{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.window-cloud{animation:none}.forest-window,.window-sun,.window-forest{transition:none}}
 
+
+/* Hand-built oak bookcase frame: crown, side stiles, shelf lips and plinth */
+.bookcase{
+  padding:0 24px 0!important;
+  border:0!important;
+  border-radius:8px 8px 5px 5px!important;
+  background:linear-gradient(90deg,#39271d 0%,#755237 3%,#4a3324 7%,#523927 50%,#3d2a1e 94%,#795638 98%,#342219 100%)!important;
+  box-shadow:0 25px 48px #2a190f55,inset 0 0 0 2px #c49a6a55,inset 0 0 24px #1e100b88!important;
+}
+.bookcase:before{
+  inset:0!important;
+  background:
+   linear-gradient(90deg,#1c100b66 0%,transparent 5%,transparent 95%,#1c100b66 100%),
+   repeating-linear-gradient(90deg,transparent 0 38px,#d6ad7830 39px,#28180e18 41px,transparent 43px),
+   radial-gradient(ellipse at 50% 0%,#e5bc7c22,transparent 58%)!important;
+  opacity:.8!important;z-index:4!important;
+}
+.case-crown{
+  height:43px;position:relative;z-index:5;margin:0 -12px;
+  background:
+   linear-gradient(180deg,#d1a575 0%,#a8794e 13%,#71492f 24%,#9a6a42 42%,#593a27 82%,#2e1d14 100%),
+   repeating-linear-gradient(90deg,#fff1 0 2px,transparent 2px 46px);
+  border-top:2px solid #e0bb8a;border-bottom:4px solid #382318;
+  box-shadow:0 5px 9px #1a100b88,inset 0 2px 3px #fff3;
+}
+.case-crown:before,.case-crown:after{
+  content:"";position:absolute;top:7px;bottom:7px;width:9px;
+  background:linear-gradient(90deg,#3a2417,#d0a06b 48%,#68442b);
+  box-shadow:0 0 0 1px #3c281b66;
+}
+.case-crown:before{left:12px}.case-crown:after{right:12px}
+.case-crown span{
+  position:absolute;left:24px;right:24px;top:7px;height:8px;
+  border-top:1px solid #f0d2a277;border-bottom:1px solid #3b251b88;
+  border-radius:50%;
+}
+.case-interior{position:relative;padding:0 12px;isolation:isolate}
+.case-interior:before,.case-interior:after{
+  content:"";position:absolute;z-index:3;top:0;bottom:0;width:15px;pointer-events:none;
+  background:linear-gradient(90deg,#28190f,#8a603b 28%,#bd9160 48%,#563923 78%,#291a11);
+  box-shadow:inset 2px 0 3px #e6c08a55,inset -3px 0 5px #160d08aa;
+}
+.case-interior:before{left:0}.case-interior:after{right:0}
+.case-interior .shelf-row{
+  position:relative;z-index:1;
+  border-bottom:15px solid #986b43!important;
+  background:
+   linear-gradient(180deg,#27180f55 0%,transparent 42%),
+   repeating-linear-gradient(90deg,transparent 0 54px,#d3a16c12 55px,#2d1b1022 57px,transparent 59px)!important;
+  box-shadow:0 8px 8px #1d100b99,inset 0 -3px 0 #e1b47a55,inset 0 1px 0 #d8b18155!important;
+}
+.case-interior .shelf-row:after{
+  content:"";position:absolute;left:0;right:0;bottom:-15px;height:15px;pointer-events:none;
+  background:linear-gradient(180deg,#c18c59 0%,#8b5e39 24%,#694329 75%,#3a2619 100%);
+  border-top:1px solid #e0b47a88;box-shadow:0 5px 7px #1c100a88;
+}
+.case-plinth{
+  height:31px;position:relative;z-index:5;margin:0 -12px;
+  background:linear-gradient(180deg,#3a2518 0%,#8b603b 13%,#bd8b59 28%,#815333 72%,#3a2519 100%);
+  border-top:2px solid #d5a873;border-bottom:3px solid #28180f;
+  box-shadow:0 9px 13px #1d100b88,inset 0 2px 3px #f4d3a255;
+}
+.case-plinth:before,.case-plinth:after{
+  content:"";position:absolute;top:7px;width:8px;height:15px;border-radius:2px;
+  background:linear-gradient(90deg,#4b2e1b,#d0a06b,#5a3922);
+}
+.case-plinth:before{left:20px}.case-plinth:after{right:20px}
+@media(max-width:520px){
+ .bookcase{padding:0 13px!important}
+ .case-crown{height:34px;margin:0 -6px}
+ .case-interior{padding:0 7px}
+ .case-interior:before,.case-interior:after{width:9px}
+ .case-plinth{height:25px;margin:0 -6px}
+}
+@media(prefers-reduced-motion:reduce){.case-crown,.case-plinth{animation:none}}
+
 </style></head>
 <body><main class="shell">
 <header class="top"><div class="brand">The Hidden Library</div><div class="actions"><button class="btn" id="homeBtn">Contents</button><button class="btn primary" id="editBtn">Edit mode</button></div></header>
@@ -495,7 +571,7 @@ function buildAutumnLeaves(){
 function buildBookshelf(){
  const caseEl=$("bookcase");
  const palette=["#345b55","#b45e49","#d0a66b","#31516a","#8b493d","#55745f","#d8c59b","#76503a","#47736d","#b77c52","#394c58","#9a6a48","#6b7658","#d7b982","#7d4745"];
- let html="";
+ let html='<div class="case-crown" aria-hidden="true"><span></span></div><div class="case-interior">';
  for(let row=0;row<5;row++){
   html+='<div class="shelf-row">';
   for(let col=0;col<15;col++){
@@ -511,6 +587,7 @@ function buildBookshelf(){
   }
   html+='</div>';
  }
+ html+='</div><div class="case-plinth" aria-hidden="true"><span></span></div>';
  caseEl.innerHTML=html;
  caseEl.querySelector("#yearBook").onclick=()=>{$("bookReveal").classList.add("show");$("bookReveal").setAttribute("aria-hidden","false")};
  caseEl.querySelectorAll(".shelf-book:not(.year-book)").forEach(b=>b.onclick=()=>{$("shelfMessage").classList.add("show")});
