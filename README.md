@@ -29,3 +29,28 @@ This branch is the rebuilt visual foundation for the anniversary library.
 - The environment and cottage are currently drawn with CSS artwork, not final photographic/3D scene assets.
 
 The branch is intentionally separate from `main` until the user has previewed and tested it.
+
+
+## First proper 3D room study
+
+Open `library-3d.html` for the standalone Three.js room experiment.
+
+### Run it
+Because this page uses JavaScript modules, do not open it by double-clicking the HTML file (the `file://` protocol blocks module imports in many browsers).
+
+From the extracted project folder, run one of these:
+
+- **Python:** open a terminal in the folder and run `python -m http.server 8000`, then visit `http://localhost:8000/library-3d.html`.
+- **VS Code:** use the Live Server extension and open `library-3d.html`.
+
+An internet connection is required to load Three.js from jsDelivr.
+
+### Controls
+- Drag mouse / touch to orbit and look around.
+- Scroll or pinch to move closer / farther.
+- WASD or arrow keys to walk.
+- Return to view resets the camera.
+- Evening light switches the lighting mood.
+- Full screen expands the room.
+
+This is the first 3D room study, built from procedural geometry rather than uploaded scene images. It is not yet the final room: detailed spiral staircase, accurate arched architecture, richer furniture models, environmental window system, collision boundaries, mobile performance tuning, and integration with the book/shelf experience remain future work.
