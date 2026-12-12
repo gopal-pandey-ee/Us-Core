@@ -767,6 +767,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1180px
 
 <section class="library-home" id="libraryHome" data-light-phase="day" data-light-weather="clear">
  <div class="shelf-heading"><h2>Our little bookshelf</h2><p>One story begins here. The others are waiting for us.</p></div>
+ <div class="bookcase" id="bookcase" aria-label="Bookshelf"></div>
  <section class="forest-window" id="forestWindow" data-phase="day" data-weather="clear" data-season="autumn" aria-label="A view into the forest">
   <div class="window-sky"><div class="window-sun"></div><div class="window-cloud"></div><div class="window-cloud"></div><div class="window-hills"></div><div class="window-forest"></div><div class="window-seasonal-canopy" aria-hidden="true"></div></div>
   <div class="window-glass"></div><div class="window-mullion"></div><div class="window-light-rays" aria-hidden="true"></div>
@@ -774,7 +775,6 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1180px
   <div class="window-caption" id="windowCaption">A quiet forest, just beyond our window</div>
  </section>
  <div class="window-info"><div><strong id="windowMood">A little autumn afternoon</strong><div id="windowStatus" aria-live="polite">The forest is waiting outside.</div></div><button class="window-enable" id="enableWeather">Let the forest follow my local sky</button></div>
- <div class="bookcase" id="bookcase" aria-label="Bookshelf"></div>
  <div class="sunlight-floor" aria-hidden="true"></div>
  <div class="autumn-leaf-layer" id="autumnLeaves" aria-hidden="true"></div>
 </section>
@@ -1004,7 +1004,8 @@ function turnSpread(dir){
   leaf.remove();flipping=false;render();
  },duration);
 }
-function persistPage(){store.pages[currentKey()]={left:$("leftPage").innerHTML,right:$("rightPage").innerHTML};save()}\n$("titleDedication").addEventListener("input",()=>{store.titlePage=$("titleDedication").innerHTML;save()});
+function persistPage(){store.pages[currentKey()]={left:$("leftPage").innerHTML,right:$("rightPage").innerHTML};save()}
+$("titleDedication").addEventListener("input",()=>{store.titlePage=$("titleDedication").innerHTML;save()});
 $("editBtn").onclick=()=>{editing=!editing;$("editBtn").textContent=editing?"Finish editing":"Edit mode";render()};
 $("leftPage").addEventListener("input",persistPage);$("rightPage").addEventListener("input",persistPage);
 $("prevBtn").onclick=()=>turnSpread("prev");
