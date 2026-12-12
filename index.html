@@ -738,6 +738,29 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1180px
  .year-book:before{inset:3px}
 }
 
+
+/* The Year 1 opening title leaf */
+.title-page-shell{margin:0 auto 12px;padding:12px;background:linear-gradient(135deg,#6c4a32,#39271f);box-shadow:0 14px 32px #2a1a1038}
+.title-page{position:relative;min-height:470px;padding:38px clamp(22px,6vw,76px) 32px;text-align:center;overflow:hidden;color:#684b39;background:radial-gradient(ellipse at 50% 35%,#fffdf6 0%,#f8f0e2 65%,#eadbc4 100%);border:1px solid #c5a36e;box-shadow:inset 0 0 0 5px #f7ecd9,inset 0 0 0 6px #c7a46e,inset 0 0 0 10px #f7ecd9,inset 0 0 32px #a17b4c22}
+.title-page:before,.title-page:after{content:"❧";position:absolute;color:#b48a52;font:34px "Cormorant Garamond",serif;opacity:.8}
+.title-page:before{top:15px;left:19px;transform:rotate(-35deg)}
+.title-page:after{right:19px;bottom:12px;transform:rotate(145deg)}
+.title-page-top,.title-page-bottom{font:10px Lora,serif;letter-spacing:.2em;color:#9a7950}
+.title-page-top{margin:4px 0 24px}
+.title-page-crest{width:76px;height:76px;margin:0 auto 18px;border:1px solid #c5a36e;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 5px #c5a36e22,inset 0 0 0 4px #c5a36e22;color:#a94e48;font:30px "Cormorant Garamond",serif}
+.title-page-crest span{background:linear-gradient(110deg,#a8443e 0 48%,#315b83 52%);background-clip:text;-webkit-background-clip:text;color:transparent}
+.title-page-kicker{font:10px Lora,serif;letter-spacing:.3em;color:#a17c51}
+.title-page h2{font:500 clamp(42px,7vw,66px)/1.05 "Cormorant Garamond",serif;color:#593a2e;margin:10px 0 14px}
+.title-page-rule{display:flex;align-items:center;gap:12px;max-width:230px;margin:0 auto;color:#b58a50}
+.title-page-rule:before,.title-page-rule:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#b58a50)}
+.title-page-rule:after{transform:scaleX(-1)}
+.title-page-subtitle{font:italic 21px "Cormorant Garamond",serif;color:#9b6258;margin:15px 0 28px}
+.title-page-dedication{max-width:440px;min-height:48px;margin:0 auto 34px;padding:10px 12px;color:#755c4b;font:italic 17px/1.8 "Cormorant Garamond",serif;white-space:pre-wrap}
+.title-page-dedication[contenteditable=true]{outline:1px dashed #c7a46e;outline-offset:5px}
+.title-page-bottom{position:absolute;bottom:28px;left:20px;right:20px;font-size:9px}
+.title-page-hint{text-align:center;color:#a38d75;font:italic 13px "Cormorant Garamond",serif;margin:8px 0 24px}
+@media(max-width:520px){.title-page{min-height:390px;padding:30px 18px 28px}.title-page-top{font-size:8px}.title-page-crest{width:62px;height:62px}.title-page-subtitle{font-size:18px}.title-page-bottom{font-size:7px;letter-spacing:.12em}}
+
 </style></head>
 <body><main class="shell">
 <header class="top"><div class="brand">The Hidden Library</div><div class="actions"><button class="btn" id="homeBtn">Contents</button><button class="btn primary" id="editBtn">Edit mode</button></div></header>
@@ -768,6 +791,20 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1180px
 <section class="reader-view" id="readerView">
  <button class="btn back-shelf" id="backToShelf">← Back to bookshelf</button>
 <section class="hero"><div class="eyebrow">A little world of ours</div><h1>Year 1</h1><div class="subtitle">Our first year, kept between these pages</div></section>
+
+ <section class="book-shell title-page-shell" aria-label="Year 1 title page">
+  <div class="title-page">
+   <div class="title-page-top">❦ &nbsp; A KEEPSAKE OF US &nbsp; ❦</div>
+   <div class="title-page-crest"><span>♥</span></div>
+   <div class="title-page-kicker">THE STORY OF</div>
+   <h2>Our First Year</h2>
+   <div class="title-page-rule"><span>✦</span></div>
+   <p class="title-page-subtitle">A little story of you and me</p>
+   <div class="title-page-dedication" id="titleDedication" contenteditable="false">For the one who made an ordinary year feel like a whole universe.</div>
+   <div class="title-page-bottom">EST. 2025 &nbsp; · &nbsp; FOREVER IN THESE PAGES</div>
+  </div>
+ </section>
+ <p class="title-page-hint">The first page of our little story. Turn to begin.</p>
 <div class="chapter-list" id="chapters"></div>
 <div class="chapter-head"><h2 id="chapterTitle">The Talking Stage</h2><p id="spreadCount"></p></div>
 <div class="subnav" id="subnav"></div>
@@ -792,12 +829,12 @@ const chapters=[
 {title:"The forever 2.5 months break",items:["may 13 post","10 jun movie date","we fought alot but we got dirty too","fight intensified","10 days no calls almost","i made you cry alots we fought almost daily","our bond was getting stronger","i was becoming more n more toxic","6 months completeee"]},
 {title:"the break ended and the acceptance and realisation",items:["16th July met.. thoda","then we met and fought again","21 July rainnnnnn","then first trip out 26th July with grp","27th July irtiqa (iski mkc)","we became more intimate","the birthday 17th august yayyyyyyyyyyyy","the wrong descions","the grp break sept","the gloomy us and obsessed phase till oct","i changed again after mid sem","things got way better i guess","the intimacy also increased","the end sem period","the culruv time (uhm uhm )","then 16th dec 2026 1 year"]}
 ];
-const $=id=>document.getElementById(id);let ci=0,si=0,editing=false;let store={pages:{},chapterSongs:{},librarySong:""};
+const $=id=>document.getElementById(id);let ci=0,si=0,editing=false;let store={pages:{},chapterSongs:{},librarySong:"",titlePage:"For the one who made an ordinary year feel like a whole universe."};
 const DB_NAME="hidden-library-year1-db";function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>req.result.createObjectStore("state");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 async function save(){try{const db=await openDB();await new Promise((resolve,reject)=>{const tx=db.transaction("state","readwrite");tx.objectStore("state").put(store,"year1");tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}catch(e){console.error("Could not save edit",e)}}
 async function load(){try{const db=await openDB();store=await new Promise((resolve,reject)=>{const tx=db.transaction("state","readonly");const req=tx.objectStore("state").get("year1");req.onsuccess=()=>resolve(req.result||store);req.onerror=()=>reject(req.error)});db.close()}catch(e){try{store=JSON.parse(localStorage.getItem("hidden-library-year1")||"null")||store}catch(_){}}}
 const key=(c,s)=>c+"-"+s;function currentKey(){return key(ci,si)}
-function render(){const c=chapters[ci],p=store.pages[currentKey()]||{};$("chapterTitle").textContent=c.title;$("spreadCount").textContent=(si+1)+" of "+c.items.length+" sections";$("leftLabel").textContent=c.items[si];$("rightLabel").textContent="";$("leftPage").innerHTML=p.left||"";$("rightPage").innerHTML=p.right||"";$("leftNo").textContent=(si*2+1);$("rightNo").textContent=(si*2+2);const total=chapters.reduce((n,ch)=>n+ch.items.length,0),progress=(chapters.slice(0,ci).reduce((n,ch)=>n+ch.items.length,0)+si)/(Math.max(1,total-1));const age=1-progress;const tone=(pageAge)=>{const a=Math.max(0,Math.min(1,pageAge));const mix=(x,y,t)=>Math.round(x+(y-x)*t);return 'rgb('+mix(255,211,a)+','+mix(253,185,a)+','+mix(247,145,a)+')'};document.querySelectorAll('.page').forEach((el,i)=>el.style.setProperty('--pageTone',tone(age+(i?0.015:0))));$("leftPage").contentEditable=editing;$("rightPage").contentEditable=editing;$("editorbar").classList.toggle("show",editing);$("chapterSongUrl").disabled=!editing;$("saveSongBtn").disabled=!editing;$("librarySongUrl").disabled=!editing;$("saveLibrarySongBtn").disabled=!editing;$("chapterSongUrl").value=store.chapterSongs[ci]||"";$("librarySongUrl").value=store.librarySong||"";const src=store.chapterSongs[ci]||"";$("chapterAudio").src=src;$("trackSub").textContent=src?"Chapter song ready":"Add a song for this chapter when you're ready."; $("libraryAudio").src=store.librarySong||"";document.querySelectorAll(".chapter-pill").forEach((b,i)=>b.classList.toggle("active",i===ci));document.querySelectorAll(".subnav button").forEach((b,i)=>b.classList.toggle("active",i===si))}
+function render(){const c=chapters[ci],p=store.pages[currentKey()]||{};$("titleDedication").innerHTML=store.titlePage||"For the one who made an ordinary year feel like a whole universe.";$("titleDedication").contentEditable=editing;$("chapterTitle").textContent=c.title;$("spreadCount").textContent=(si+1)+" of "+c.items.length+" sections";$("leftLabel").textContent=c.items[si];$("rightLabel").textContent="";$("leftPage").innerHTML=p.left||"";$("rightPage").innerHTML=p.right||"";$("leftNo").textContent=(si*2+1);$("rightNo").textContent=(si*2+2);const total=chapters.reduce((n,ch)=>n+ch.items.length,0),progress=(chapters.slice(0,ci).reduce((n,ch)=>n+ch.items.length,0)+si)/(Math.max(1,total-1));const age=1-progress;const tone=(pageAge)=>{const a=Math.max(0,Math.min(1,pageAge));const mix=(x,y,t)=>Math.round(x+(y-x)*t);return 'rgb('+mix(255,211,a)+','+mix(253,185,a)+','+mix(247,145,a)+')'};document.querySelectorAll('.page').forEach((el,i)=>el.style.setProperty('--pageTone',tone(age+(i?0.015:0))));$("leftPage").contentEditable=editing;$("rightPage").contentEditable=editing;$("editorbar").classList.toggle("show",editing);$("chapterSongUrl").disabled=!editing;$("saveSongBtn").disabled=!editing;$("librarySongUrl").disabled=!editing;$("saveLibrarySongBtn").disabled=!editing;$("chapterSongUrl").value=store.chapterSongs[ci]||"";$("librarySongUrl").value=store.librarySong||"";const src=store.chapterSongs[ci]||"";$("chapterAudio").src=src;$("trackSub").textContent=src?"Chapter song ready":"Add a song for this chapter when you're ready."; $("libraryAudio").src=store.librarySong||"";document.querySelectorAll(".chapter-pill").forEach((b,i)=>b.classList.toggle("active",i===ci));document.querySelectorAll(".subnav button").forEach((b,i)=>b.classList.toggle("active",i===si))}
 
 const seasonFor=(date,lat)=>{
  const m=date.getMonth()+1,north=lat>=0;
@@ -967,7 +1004,7 @@ function turnSpread(dir){
   leaf.remove();flipping=false;render();
  },duration);
 }
-function persistPage(){store.pages[currentKey()]={left:$("leftPage").innerHTML,right:$("rightPage").innerHTML};save()}
+function persistPage(){store.pages[currentKey()]={left:$("leftPage").innerHTML,right:$("rightPage").innerHTML};save()}\n$("titleDedication").addEventListener("input",()=>{store.titlePage=$("titleDedication").innerHTML;save()});
 $("editBtn").onclick=()=>{editing=!editing;$("editBtn").textContent=editing?"Finish editing":"Edit mode";render()};
 $("leftPage").addEventListener("input",persistPage);$("rightPage").addEventListener("input",persistPage);
 $("prevBtn").onclick=()=>turnSpread("prev");
