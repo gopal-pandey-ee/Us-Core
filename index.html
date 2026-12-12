@@ -697,6 +697,42 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1180px
  border-right:1px solid #e7c27b88;
  box-shadow:inset -2px 0 4px #1b100d66;
 }
+
+/* Year 1 spine: matching antique leather, gilt bands and tiny bookplate lettering */
+.reveal-spine{
+ width:13%;
+ background:
+  linear-gradient(90deg,#24130fee 0%,#673329 19%,#a75b45 43%,#4b2924 78%,#21140f 100%);
+ border-right:1px solid #f0d18a;
+ box-shadow:inset 1px 0 2px #f6d99a66,inset -3px 0 5px #1b100d88,2px 0 5px #1b100d66;
+}
+.reveal-spine:before{
+ content:"❧  Y E A R  1  ❧";
+ position:absolute;left:50%;top:50%;
+ transform:translate(-50%,-50%);
+ writing-mode:vertical-rl;text-orientation:mixed;
+ color:#f3d28c;font:600 9px/1.2 "Cormorant Garamond",serif;
+ letter-spacing:1.2px;text-shadow:0 1px 2px #28130d,0 0 5px #e5b85b88;
+ white-space:nowrap;
+}
+.reveal-spine:after{
+ content:"✦";
+ position:absolute;left:50%;top:7%;
+ transform:translateX(-50%);
+ color:#f6d995;font:13px "Cormorant Garamond",serif;
+ text-shadow:0 1px 3px #28130d;
+ width:72%;height:86%;
+ display:flex;align-items:flex-end;justify-content:center;
+ border-top:1px solid #e8c77b99;border-bottom:1px solid #e8c77b99;
+ box-shadow:inset 0 1px #fff2,inset 0 -1px #fff2;
+ pointer-events:none;
+}
+@media(max-width:520px){
+ .reveal-spine{width:12%}
+ .reveal-spine:before{font-size:7px;letter-spacing:.7px}
+ .reveal-spine:after{font-size:10px}
+}
+
 @media(max-width:520px){
  .reveal-book:after{inset:8px}
  .year-book:before{inset:3px}
