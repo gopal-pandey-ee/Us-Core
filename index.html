@@ -225,12 +225,56 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1180px
  .shelf-row,.shelf-row:after,.shelf-book,.shelf-book.year-book{animation:none!important;will-change:auto}
 }
 
+
+/* The living window: a fictional forest painted by local sky, weather and season */
+.forest-window{--sky1:#a9c5c2;--sky2:#e9d8b5;--sun-glow:#f5d9a5;--forest:#425b4c;--mist:.12;position:relative;max-width:1000px;height:clamp(220px,32vw,330px);margin:0 auto 28px;overflow:hidden;border:10px solid #72533b;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,var(--sky1),var(--sky2) 72%,#b4a17e);box-shadow:inset 0 0 0 2px #d9bd91,0 12px 28px #35241630;isolation:isolate;transition:background 2s ease}
+.forest-window:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 44%,var(--sun-glow),transparent 44%);opacity:.72;transition:background 2s ease}
+.window-sky{position:absolute;inset:0;overflow:hidden}
+.window-sun{position:absolute;width:68px;height:68px;left:var(--sun-x,72%);top:var(--sun-y,15%);border-radius:50%;background:radial-gradient(circle,#fff4d5 0 24%,#f7dca4aa 58%,transparent 72%);filter:blur(1px);transition:all 2s ease}
+.window-cloud{position:absolute;top:20%;left:-24%;width:150px;height:32px;border-radius:50%;background:#fff9;filter:blur(8px);opacity:var(--cloud-opacity,.28);animation:cloudPass 48s linear infinite}
+.window-cloud:nth-child(2){top:34%;left:-45%;transform:scale(.7);animation-duration:67s;animation-delay:-22s}
+@keyframes cloudPass{to{translate:155vw 0}}
+.window-hills{position:absolute;inset:36% -5% 0;background:linear-gradient(165deg,transparent 0 24%,#789078 25% 48%,transparent 49%),linear-gradient(195deg,transparent 0 34%,#526e59 35% 68%,transparent 69%);opacity:.65}
+.window-forest{position:absolute;inset:28% 0 0;background:
+ repeating-linear-gradient(90deg,transparent 0 5%,#304d3d00 5.2% 6%,transparent 6.2% 9%),
+ linear-gradient(180deg,transparent 0 12%,#506b50 70%,#344c3b 100%);
+ clip-path:polygon(0 35%,4% 16%,8% 37%,13% 7%,18% 38%,23% 17%,28% 43%,34% 8%,39% 38%,45% 18%,50% 40%,56% 5%,62% 37%,68% 14%,74% 42%,80% 8%,86% 39%,92% 15%,97% 38%,100% 20%,100% 100%,0 100%);opacity:.88;transition:filter 2s}
+.window-glass{position:absolute;inset:0;background:linear-gradient(110deg,#fff5,transparent 26%,transparent 75%,#fff2);pointer-events:none}
+.window-mullion{position:absolute;z-index:3;inset:0;pointer-events:none}
+.window-mullion:before{content:"";position:absolute;top:0;bottom:0;left:50%;width:9px;transform:translateX(-50%);background:linear-gradient(90deg,#543b2c,#c39a6d 45%,#62452f);box-shadow:0 0 5px #30201566}
+.window-mullion:after{content:"";position:absolute;left:0;right:0;top:53%;height:8px;background:linear-gradient(#543b2c,#c39a6d 45%,#62452f);box-shadow:0 0 5px #30201566}
+.window-caption{position:absolute;z-index:4;left:18px;bottom:14px;color:#fff8e8;text-shadow:0 1px 5px #26382c;font:italic 17px 'Cormorant Garamond',serif}
+.window-info{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:1000px;margin:-14px auto 30px;padding:0 3px;color:var(--muted);font-size:11px}
+.window-info strong{font:500 17px 'Cormorant Garamond',serif;color:var(--ink)}
+.window-enable{border:1px solid var(--line);background:#fff9f0;color:var(--ink);border-radius:999px;padding:8px 13px;font-size:11px}
+.forest-window[data-phase="dawn"]{--sky1:#c68d83;--sky2:#f0c9a0;--sun-glow:#ffdda0}
+.forest-window[data-phase="day"]{--sky1:#91b8c4;--sky2:#e9e4c9;--sun-glow:#fff1bd}
+.forest-window[data-phase="dusk"]{--sky1:#a36f75;--sky2:#e6b58f;--sun-glow:#ffc58d}
+.forest-window[data-phase="night"]{--sky1:#263b55;--sky2:#65738a;--sun-glow:#d5d9e8}
+.forest-window[data-weather="rain"],.forest-window[data-weather="storm"]{--cloud-opacity:.82}
+.forest-window[data-weather="cloudy"]{--cloud-opacity:.62}
+.forest-window[data-weather="clear"]{--cloud-opacity:.12}
+.forest-window[data-weather="rain"] .window-forest,.forest-window[data-weather="storm"] .window-forest{filter:saturate(.65) brightness(.82)}
+.forest-window[data-season="autumn"] .window-forest{filter:hue-rotate(-24deg) saturate(1.15)}
+.forest-window[data-season="winter"] .window-forest{filter:grayscale(.48) brightness(1.22)}
+.forest-window[data-season="spring"] .window-forest{filter:hue-rotate(13deg) saturate(1.2)}
+.forest-window[data-season="summer"] .window-forest{filter:saturate(1.25) brightness(1.08)}
+.forest-window[data-phase="night"] .window-sun{opacity:.15}
+@media(max-width:600px){.forest-window{border-width:7px;height:220px}.window-info{align-items:flex-start;flex-direction:column}.window-caption{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.window-cloud{animation:none}.forest-window,.window-sun,.window-forest{transition:none}}
+
 </style></head>
 <body><main class="shell">
 <header class="top"><div class="brand">The Hidden Library</div><div class="actions"><button class="btn" id="homeBtn">Contents</button><button class="btn primary" id="editBtn">Edit mode</button></div></header>
 
 <section class="library-home" id="libraryHome">
  <div class="shelf-heading"><h2>Our little bookshelf</h2><p>One story begins here. The others are waiting for us.</p></div>
+ <section class="forest-window" id="forestWindow" data-phase="day" data-weather="clear" data-season="autumn" aria-label="A view into the forest">
+  <div class="window-sky"><div class="window-sun"></div><div class="window-cloud"></div><div class="window-cloud"></div><div class="window-hills"></div><div class="window-forest"></div></div>
+  <div class="window-glass"></div><div class="window-mullion"></div>
+  <div class="window-caption" id="windowCaption">A quiet forest, just beyond our window</div>
+ </section>
+ <div class="window-info"><div><strong id="windowMood">A little autumn afternoon</strong><div id="windowStatus" aria-live="polite">The forest is waiting outside.</div></div><button class="window-enable" id="enableWeather">Use my local daylight & weather</button></div>
  <div class="bookcase" id="bookcase" aria-label="Bookshelf"></div>
  <div class="autumn-leaf-layer" id="autumnLeaves" aria-hidden="true"></div>
 </section>
@@ -278,6 +322,52 @@ async function load(){try{const db=await openDB();store=await new Promise((resol
 const key=(c,s)=>c+"-"+s;function currentKey(){return key(ci,si)}
 function render(){const c=chapters[ci],p=store.pages[currentKey()]||{};$("chapterTitle").textContent=c.title;$("spreadCount").textContent=(si+1)+" of "+c.items.length+" sections";$("leftLabel").textContent=c.items[si];$("rightLabel").textContent="";$("leftPage").innerHTML=p.left||"";$("rightPage").innerHTML=p.right||"";$("leftNo").textContent=(si*2+1);$("rightNo").textContent=(si*2+2);const total=chapters.reduce((n,ch)=>n+ch.items.length,0),progress=(chapters.slice(0,ci).reduce((n,ch)=>n+ch.items.length,0)+si)/(Math.max(1,total-1));const age=1-progress;const tone=(pageAge)=>{const a=Math.max(0,Math.min(1,pageAge));const mix=(x,y,t)=>Math.round(x+(y-x)*t);return 'rgb('+mix(255,211,a)+','+mix(253,185,a)+','+mix(247,145,a)+')'};document.querySelectorAll('.page').forEach((el,i)=>el.style.setProperty('--pageTone',tone(age+(i?0.015:0))));$("leftPage").contentEditable=editing;$("rightPage").contentEditable=editing;$("editorbar").classList.toggle("show",editing);$("chapterSongUrl").disabled=!editing;$("saveSongBtn").disabled=!editing;$("librarySongUrl").disabled=!editing;$("saveLibrarySongBtn").disabled=!editing;$("chapterSongUrl").value=store.chapterSongs[ci]||"";$("librarySongUrl").value=store.librarySong||"";const src=store.chapterSongs[ci]||"";$("chapterAudio").src=src;$("trackSub").textContent=src?"Chapter song ready":"Add a song for this chapter when you're ready."; $("libraryAudio").src=store.librarySong||"";document.querySelectorAll(".chapter-pill").forEach((b,i)=>b.classList.toggle("active",i===ci));document.querySelectorAll(".subnav button").forEach((b,i)=>b.classList.toggle("active",i===si))}
 
+const seasonFor=(date,lat)=>{
+ const m=date.getMonth()+1,north=lat>=0;
+ if(north)return m>=3&&m<=5?"spring":m>=6&&m<=8?"summer":m>=9&&m<=11?"autumn":"winter";
+ return m>=9&&m<=11?"spring":m>=12||m<=2?"summer":m>=3&&m<=5?"autumn":"winter";
+};
+function weatherLabel(code){
+ if(code===0)return ["clear","Clear skies"];
+ if([1,2].includes(code))return ["cloudy","A few soft clouds"];
+ if(code===3)return ["cloudy","Overcast skies"];
+ if([45,48].includes(code))return ["cloudy","Misty and quiet"];
+ if([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code))return ["rain","Rain falling outside"];
+ if([95,96,99].includes(code))return ["storm","A little storm beyond the glass"];
+ if([71,73,75,77,85,86].includes(code))return ["cloudy","Snow drifting through the forest"];
+ return ["cloudy","A changing sky"];
+}
+function setWindowMood({phase="day",weather="clear",season="autumn",caption,status,mood}={}){
+ const w=$("forestWindow");if(!w)return;
+ w.dataset.phase=phase;w.dataset.weather=weather;w.dataset.season=season;
+ $("windowCaption").textContent=caption||"A quiet forest, just beyond our window";
+ $("windowMood").textContent=mood||("A little "+season+" "+(phase==="night"?"night":phase==="dawn"?"morning":phase==="dusk"?"evening":"day"));
+ $("windowStatus").textContent=status||"The forest is waiting outside.";
+}
+async function loadLocalWindow(lat,lon){
+ const url="https://api.open-meteo.com/v1/forecast?latitude="+encodeURIComponent(lat)+"&longitude="+encodeURIComponent(lon)+"&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,wind_speed_10m&daily=sunrise,sunset&forecast_days=1&timezone=auto";
+ const response=await fetch(url);if(!response.ok)throw new Error("Weather unavailable");
+ const data=await response.json(),c=data.current,d=data.daily;
+ const now=c.time, sunrise=d.sunrise[0],sunset=d.sunset[0];
+ const mins=(a,b)=>Math.abs(new Date(a).getTime()-new Date(b).getTime())/60000;
+ let phase=Number(c.is_day)?"day":"night";
+ if(mins(now,sunrise)<45)phase="dawn";
+ else if(mins(now,sunset)<45)phase="dusk";
+ const [weather,label]=weatherLabel(c.weather_code);
+ const season=seasonFor(new Date(c.time),lat);
+ const caption=weather==="rain"||weather==="storm"?"Rain whispers through the trees":weather==="cloudy"?"Clouds wander above the forest":phase==="night"?"The forest rests beneath the evening sky":"A quiet forest, just beyond our window";
+ setWindowMood({phase,weather,season,caption,mood:"A little "+season+" "+({dawn:"morning",day:"day",dusk:"evening",night:"night"}[phase]),status:label+" · "+Math.round(c.temperature_2m)+"°C · Sunrise "+sunrise.slice(11,16)+" · Sunset "+sunset.slice(11,16)});
+ $("enableWeather").textContent="Refresh local conditions";
+}
+function enableLocalWindow(){
+ $("windowStatus").textContent="Waiting for location permission…";
+ if(!navigator.geolocation){$("windowStatus").textContent="Location isn't available in this browser. The seasonal forest remains on.";return}
+ navigator.geolocation.getCurrentPosition(async pos=>{
+  try{await loadLocalWindow(pos.coords.latitude,pos.coords.longitude)}
+  catch(e){$("windowStatus").textContent="Couldn't load local weather just now. The forest remains peaceful."; }
+ },()=>{$("windowStatus").textContent="Location wasn't shared. The forest remains in its storybook season."},{enableHighAccuracy:false,timeout:10000,maximumAge:1800000});
+}
+$("enableWeather").addEventListener("click",enableLocalWindow);
 function buildAutumnLeaves(){
  const layer=$("autumnLeaves");
  if(!layer||layer.childElementCount)return;
