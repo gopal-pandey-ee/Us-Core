@@ -256,6 +256,21 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1180px
 @keyframes curtainSwayRight{0%,100%{transform:rotate(1deg) skewY(.4deg)}50%{transform:rotate(-1.3deg) skewY(-.5deg)}}
 @media(max-width:600px){.curtain-panel{width:19%}.curtain-rod{height:5px}}
 @media(prefers-reduced-motion:reduce){.curtain-panel{animation:none!important}}
+
+/* Golden window light spills through the linen and settles on the floor */
+.window-light-rays{position:absolute;z-index:3;inset:0;pointer-events:none;opacity:0;background:linear-gradient(112deg,transparent 0 13%,#fff1c22b 17%,#fff0c45c 22%,transparent 31%),linear-gradient(103deg,transparent 0 58%,#ffe8b044 65%,transparent 75%);mix-blend-mode:screen;transition:opacity 2.5s ease}
+#libraryHome[data-light-phase="day"] .window-light-rays,#libraryHome[data-light-phase="dawn"] .window-light-rays,#libraryHome[data-light-phase="dusk"] .window-light-rays{opacity:var(--sunlight,.7)}
+#libraryHome[data-light-weather="rain"] .window-light-rays,#libraryHome[data-light-weather="storm"] .window-light-rays,#libraryHome[data-light-weather="snow"] .window-light-rays,#libraryHome[data-light-weather="cloudy"] .window-light-rays{opacity:.13}
+.sunlight-floor{position:relative;height:78px;margin:-2px 3% 22px;pointer-events:none;overflow:hidden;opacity:.78;background:radial-gradient(ellipse 34% 45% at 35% 4%,#f7d99a55,transparent 72%),radial-gradient(ellipse 22% 38% at 67% 0%,#f8dfae3d,transparent 74%);filter:blur(1px)}
+.sunlight-floor:before{content:"";position:absolute;inset:-18px 4% 0;background:linear-gradient(108deg,transparent 0 14%,#f6d59a2b 24%,#f9e3b84d 35%,transparent 52%),linear-gradient(103deg,transparent 0 52%,#f4d49a24 65%,transparent 80%);clip-path:polygon(0 0,100% 0,83% 100%,18% 100%);filter:blur(8px);animation:sunPatchDrift 18s ease-in-out infinite alternate;transition:opacity 2s ease}
+.sunlight-floor:after{content:"";position:absolute;left:16%;right:14%;top:10px;height:34px;border-radius:50%;background:#f8dca566;filter:blur(19px);animation:sunGlowBreathe 9s ease-in-out infinite}
+#libraryHome[data-light-phase="night"] .sunlight-floor{opacity:.08}
+#libraryHome[data-light-phase="dawn"] .sunlight-floor,#libraryHome[data-light-phase="dusk"] .sunlight-floor{opacity:.48}
+#libraryHome[data-light-weather="rain"] .sunlight-floor,#libraryHome[data-light-weather="storm"] .sunlight-floor,#libraryHome[data-light-weather="snow"] .sunlight-floor{opacity:.12}
+#libraryHome[data-light-weather="cloudy"] .sunlight-floor{opacity:.28}
+@keyframes sunPatchDrift{from{transform:translateX(-2%) skewX(-4deg)}to{transform:translateX(3%) skewX(3deg)}}
+@keyframes sunGlowBreathe{0%,100%{opacity:.48;transform:scaleX(.92)}50%{opacity:.8;transform:scaleX(1.06)}}
+@media(prefers-reduced-motion:reduce){.sunlight-floor:before,.sunlight-floor:after{animation:none}}
 .window-caption{position:absolute;z-index:4;left:18px;bottom:14px;color:#fff8e8;text-shadow:0 1px 5px #26382c;font:italic 17px 'Cormorant Garamond',serif}
 .window-info{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:1000px;margin:-14px auto 30px;padding:0 3px;color:var(--muted);font-size:11px}
 .window-info strong{font:500 17px 'Cormorant Garamond',serif;color:var(--ink)}
@@ -300,16 +315,17 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1180px
 <body><main class="shell">
 <header class="top"><div class="brand">The Hidden Library</div><div class="actions"><button class="btn" id="homeBtn">Contents</button><button class="btn primary" id="editBtn">Edit mode</button></div></header>
 
-<section class="library-home" id="libraryHome">
+<section class="library-home" id="libraryHome" data-light-phase="day" data-light-weather="clear">
  <div class="shelf-heading"><h2>Our little bookshelf</h2><p>One story begins here. The others are waiting for us.</p></div>
  <section class="forest-window" id="forestWindow" data-phase="day" data-weather="clear" data-season="autumn" aria-label="A view into the forest">
   <div class="window-sky"><div class="window-sun"></div><div class="window-cloud"></div><div class="window-cloud"></div><div class="window-hills"></div><div class="window-forest"></div></div>
-  <div class="window-glass"></div><div class="window-mullion"></div>
+  <div class="window-glass"></div><div class="window-mullion"></div><div class="window-light-rays" aria-hidden="true"></div>
   <div class="window-curtains" aria-hidden="true"><div class="curtain-rod"></div><div class="curtain-panel curtain-left"></div><div class="curtain-panel curtain-right"></div></div>
   <div class="window-caption" id="windowCaption">A quiet forest, just beyond our window</div>
  </section>
  <div class="window-info"><div><strong id="windowMood">A little autumn afternoon</strong><div id="windowStatus" aria-live="polite">The forest is waiting outside.</div></div><button class="window-enable" id="enableWeather">Let the forest follow my local sky</button></div>
  <div class="bookcase" id="bookcase" aria-label="Bookshelf"></div>
+ <div class="sunlight-floor" aria-hidden="true"></div>
  <div class="autumn-leaf-layer" id="autumnLeaves" aria-hidden="true"></div>
 </section>
 <div class="shelf-message" id="shelfMessage" role="dialog" aria-modal="true" aria-label="A little note">
@@ -382,12 +398,14 @@ function updateWindowClock(){
  w.style.setProperty("--sun-x",x+"%");
  w.style.setProperty("--sun-y",y+"%");
  w.dataset.phase=phase;
+ const home=$("libraryHome");if(home)home.dataset.lightPhase=phase;
  const timeLabel={dawn:"morning",day:"day",dusk:"evening",night:"night"}[phase];
  const moodSeason=w.dataset.season||"autumn";
  $("windowMood").textContent="A little "+moodSeason+" "+timeLabel;
 }
 function setWindowMood({phase="day",weather="clear",season="autumn",caption,status}={}){
  const w=$("forestWindow");if(!w)return;
+ const home=$("libraryHome");if(home){home.dataset.lightPhase=phase;home.dataset.lightWeather=weather;}
  w.dataset.phase=phase;w.dataset.weather=weather;w.dataset.season=season;
  $("windowCaption").textContent=caption||"A quiet forest, just beyond our window";
  $("windowStatus").textContent=status||"The forest is waiting outside.";
