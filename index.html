@@ -243,6 +243,19 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1180px
 .window-mullion{position:absolute;z-index:3;inset:0;pointer-events:none}
 .window-mullion:before{content:"";position:absolute;top:0;bottom:0;left:50%;width:9px;transform:translateX(-50%);background:linear-gradient(90deg,#543b2c,#c39a6d 45%,#62452f);box-shadow:0 0 5px #30201566}
 .window-mullion:after{content:"";position:absolute;left:0;right:0;top:53%;height:8px;background:linear-gradient(#543b2c,#c39a6d 45%,#62452f);box-shadow:0 0 5px #30201566}
+
+/* Soft linen curtains, stirred by the same breeze as the library */
+.window-curtains{position:absolute;z-index:5;inset:0;pointer-events:none;overflow:hidden}
+.curtain-rod{position:absolute;z-index:3;left:1.5%;right:1.5%;top:1.5%;height:7px;border-radius:8px;background:linear-gradient(180deg,#e1c69b,#8c6442 55%,#68472f);box-shadow:0 2px 4px #2d1b1644}
+.curtain-panel{position:absolute;top:2%;bottom:-2%;width:17%;transform-origin:top center;filter:drop-shadow(2px 3px 3px #24170e33);background:linear-gradient(90deg,#8b6652 0%,#b48c70 13%,#d8bda0 28%,#b58d71 43%,#e0c7a8 58%,#a77e64 75%,#d2b394 89%,#8a654f 100%);background-size:100% 100%;border-bottom-left-radius:35% 8%;border-bottom-right-radius:28% 6%;clip-path:polygon(0 0,100% 0,100% 96%,91% 100%,82% 96%,72% 100%,61% 96%,50% 100%,39% 96%,27% 100%,16% 96%,0 100%)}
+.curtain-left{left:0;animation:curtainSwayLeft 8.5s ease-in-out infinite}
+.curtain-right{right:0;transform-origin:top right;animation:curtainSwayRight 9.2s ease-in-out infinite}
+.curtain-panel:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#fff2 0 2px,transparent 3px 10px,#49301b12 11px 13px,transparent 14px 22px);opacity:.7}
+.forest-window[data-weather="rain"] .curtain-panel,.forest-window[data-weather="storm"] .curtain-panel{animation-duration:5.5s}
+@keyframes curtainSwayLeft{0%,100%{transform:rotate(-1deg) skewY(-.4deg)}50%{transform:rotate(1.5deg) skewY(.5deg)}}
+@keyframes curtainSwayRight{0%,100%{transform:rotate(1deg) skewY(.4deg)}50%{transform:rotate(-1.3deg) skewY(-.5deg)}}
+@media(max-width:600px){.curtain-panel{width:19%}.curtain-rod{height:5px}}
+@media(prefers-reduced-motion:reduce){.curtain-panel{animation:none!important}}
 .window-caption{position:absolute;z-index:4;left:18px;bottom:14px;color:#fff8e8;text-shadow:0 1px 5px #26382c;font:italic 17px 'Cormorant Garamond',serif}
 .window-info{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:1000px;margin:-14px auto 30px;padding:0 3px;color:var(--muted);font-size:11px}
 .window-info strong{font:500 17px 'Cormorant Garamond',serif;color:var(--ink)}
@@ -292,6 +305,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1180px
  <section class="forest-window" id="forestWindow" data-phase="day" data-weather="clear" data-season="autumn" aria-label="A view into the forest">
   <div class="window-sky"><div class="window-sun"></div><div class="window-cloud"></div><div class="window-cloud"></div><div class="window-hills"></div><div class="window-forest"></div></div>
   <div class="window-glass"></div><div class="window-mullion"></div>
+  <div class="window-curtains" aria-hidden="true"><div class="curtain-rod"></div><div class="curtain-panel curtain-left"></div><div class="curtain-panel curtain-right"></div></div>
   <div class="window-caption" id="windowCaption">A quiet forest, just beyond our window</div>
  </section>
  <div class="window-info"><div><strong id="windowMood">A little autumn afternoon</strong><div id="windowStatus" aria-live="polite">The forest is waiting outside.</div></div><button class="window-enable" id="enableWeather">Let the forest follow my local sky</button></div>
