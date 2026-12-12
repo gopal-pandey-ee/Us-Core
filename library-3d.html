@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Hidden Library — 3D Room Study</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17110e;color:#f4e8d5;font-family:Georgia,serif}#stage{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+#veil{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#59412c,#17110e 75%);z-index:5;transition:opacity .8s}
+#veil.hide{opacity:0;pointer-events:none}.intro{max-width:540px;padding:32px;text-align:center}.eyebrow{font:11px Arial,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:#d7b98b}.intro h1{font-size:clamp(36px,6vw,62px);font-weight:400;margin:15px 0;color:#f4e8d5}.intro p{color:#d3c2aa;line-height:1.7}.start{border:1px solid #c6a477;background:#76563b;color:#fff3df;border-radius:30px;padding:13px 25px;font:14px Georgia;cursor:pointer;margin-top:12px}.start:hover{background:#95714d}
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .8s}#hud.ready{opacity:1}.brand{position:absolute;top:22px;left:26px;font:11px Arial,sans-serif;letter-spacing:.24em;color:#ead8bb;text-shadow:0 2px 8px #000}
+.controls{position:absolute;right:20px;top:18px;display:flex;gap:8px;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end}.controls button,.hint button{border:1px solid #d4bd9b66;background:#21170fc9;color:#f1e3cc;border-radius:22px;padding:9px 13px;font:12px Georgia;cursor:pointer;backdrop-filter:blur(8px)}.controls button:hover,.hint button:hover{background:#684a32}
+.hint{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);background:#1d140fba;border:1px solid #d4bd9b44;border-radius:25px;padding:9px 16px;color:#e7d6bd;font:11px Arial,sans-serif;letter-spacing:.04em;white-space:nowrap;backdrop-filter:blur(8px)}
+#loading{position:fixed;left:50%;bottom:60px;transform:translateX(-50%);font:12px Arial;color:#e9d4b3;z-index:8}
+@media(max-width:650px){.brand{top:15px;left:14px}.controls{top:48px;right:12px}.controls button{padding:8px 10px}.hint{bottom:12px;font-size:10px;max-width:94vw;white-space:normal;text-align:center}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="stage"></div>
+<div id="veil"><div class="intro"><div class="eyebrow">A place that belongs to us</div><h1>The Hidden Library</h1><p>A first step inside our little world.<br>Take a breath, look around, and make yourself at home.</p><button class="start" id="enter">Enter the library</button><p style="font-size:11px;margin-top:18px;opacity:.72">A 3D room study · Use your mouse or touch to look around</p></div></div>
+<div id="hud"><div class="brand">THE HIDDEN LIBRARY</div><div class="controls"><button id="reset">Return to view</button><button id="light">Evening light</button><button id="full">Full screen</button></div><div class="hint">Drag to look around · Scroll to move closer · WASD / arrow keys to walk</div></div>
+<div id="loading">Preparing the room…</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const host=document.querySelector('#stage'),loading=document.querySelector('#loading');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9a8873);scene.fog=new THREE.FogExp2(0x9a8873,.022);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,100);
+camera.position.set(0,2.45,8.9);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;host.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.065;controls.target.set(0,1.65,-1.1);controls.minDistance=2.5;controls.maxDistance=13;controls.maxPolarAngle=Math.PI*.48;controls.minPolarAngle=.35;controls.enablePan=true;controls.panSpeed=.55;controls.rotateSpeed=.48;
+const mats={};
+function mat(name,color,rough=.8,metal=0){return mats[name]=new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal})}
+const plaster=mat('plaster',0xd5c4a9),oak=mat('oak',0x704b30),oakLight=mat('oakLight',0x9a7048),darkOak=mat('darkOak',0x3d281d),floorMat=mat('floor',0x795638),stone=mat('stone',0x777064),cream=mat('cream',0xe7d9c4),rose=mat('rose',0x9e6960),sage=mat('sage',0x65735b),brass=mat('brass',0xb18a4c,.3,.65),glass= new THREE.MeshPhysicalMaterial({color:0x9ab3a6,roughness:.18,metalness:.05,transparent:true,opacity:.23});
+const bookColors=[0x70413a,0x43534a,0x9b7950,0x343d4c,0x8d6552,0x5e493b,0x6d755d,0x9a8467];
+function box(parent,w,h,d,material,x,y,z,cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;parent.add(m);return m}
+function cylinder(parent,rt,rb,h,material,x,y,z,segments=16){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),material);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
+function sphere(parent,r,material,x,y,z){const m=new THREE.Mesh(new THREE.SphereGeometry(r,18,12),material);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
+function light(color,intensity,position,distance=12){const l=new THREE.PointLight(color,intensity,distance,2);l.position.set(...position);l.castShadow=true;l.shadow.mapSize.set(512,512);l.shadow.bias=-.001;scene.add(l);return l}
+const room=new THREE.Group();scene.add(room);
+// Ground and warm oak plank floor
+box(room,12,.25,12,floorMat,0,-.15,-1);
+for(let row=0;row<24;row++){const z=4.75-row*.5;for(let col=0;col<6;col++){const x=-5+col*2+(row%2)*.95;const plank=box(room,1.94,.035,.47,row%3===0?oakLight:floorMat,x,-.005,z,false);plank.material=plank.material.clone();plank.material.color.offsetHSL(0,0,(Math.random()-.5)*.055);}}
+box(room,12,.2,12,darkOak,0,3.65,-1,false); // ceiling
+// walls, rear wall and side returns
+box(room,12,3.8,.28,plaster,0,1.75,-6.9);box(room,.28,3.8,12,plaster,-5.85,1.75,-1);box(room,.28,3.8,12,plaster,5.85,1.75,-1);
+for(let x=-5.6;x<=5.6;x+=2.8){box(room,.12,3.7,.12,oak,x,1.75,-6.68);box(room,.12,3.7,.12,oak,x,1.75,4.65)}
+for(let z=-5.8;z<4.6;z+=2.5){box(room,.12,3.7,.12,oak,-5.65,1.75,z);box(room,.12,3.7,.12,oak,5.65,1.75,z)}
+// exposed ceiling beams
+for(let z=-6;z<=4;z+=2.6){box(room,.18,.24,12,darkOak,0,3.43,z);}
+// Window on the back wall: tall arched impression with divided panes and exterior depth
+const win=new THREE.Group();win.position.set(0,1.75,-6.69);room.add(win);
+box(win,3.7,2.85, .12,darkOak,0,0,0);box(win,3.42,2.57,.06,glass,0,.05,.08);
+box(win,3.52,.12,.13,oakLight,0,-1.36,.12);box(win,3.52,.12,.13,oakLight,0,1.42,.12);
+for(const x of [-1.72,0,1.72])box(win,.1,2.7,.13,oakLight,x,.02,.13);
+box(win,.09,2.55,.12,oakLight,0,.02,.14);
+// arch curve over window
+const archPts=[];for(let i=0;i<=32;i++){const a=Math.PI*i/32;archPts.push(new THREE.Vector3(Math.cos(a)*1.76,1.25+Math.sin(a)*.85,.15))}
+const arch=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(archPts),48,.075,8,false),oakLight);win.add(arch);
+// Exterior forest silhouettes beyond glass
+const outdoors=new THREE.Group();outdoors.position.set(0,-.1,-6.48);room.add(outdoors);
+const sky=new THREE.Mesh(new THREE.PlaneGeometry(8,5),new THREE.MeshBasicMaterial({color:0x879b92}));sky.position.set(0,1.2,-.1);outdoors.add(sky);
+for(let i=0;i<15;i++){const x=-4+i*.56;const height=1.6+(i*37%11)*.18;const trunk=cylinder(outdoors,.07,.11,height, darkOak,x,-.25,-.25-(i%3)*.18,7);const crown=new THREE.Mesh(new THREE.ConeGeometry(.48+(i%3)*.12,height*.48,7),new THREE.MeshStandardMaterial({color:[0x344b3b,0x465b43,0x59684c][i%3],roughness:1}));crown.position.set(x,height*.36,-.22-(i%3)*.18);crown.castShadow=true;outdoors.add(crown)}
+// Shelving units along left and right walls
+function makeShelf(x,z,rotation=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rotation;room.add(g);box(g,2.45,2.75,.48,darkOak,0,1.38,0);box(g,2.28,2.58,.08,oakLight,0,1.38,.27,false);for(let y of [.25,.95,1.65,2.35]){box(g,2.5,.13,.62,oakLight,0,y,.03);box(g,2.5,.035,.55,darkOak,0,y-.09,.04,false)}for(let level=0;level<3;level++){let x0=-1.08;for(let j=0;j<13;j++){let w=.105+(j%3)*.018,h=.42+(j*17%7)*.035;const b=box(g,w,h,.28,new THREE.MeshStandardMaterial({color:bookColors[(j+level*3)%bookColors.length],roughness:.82}),x0+w/2,.42+level*.7+h/2,.05);b.rotation.z=(j%4-1.5)*.018;x0+=w+.025}}for(let x2 of [-1.15,1.15])box(g,.09,2.8,.62,oakLight,x2,1.4,0);return g}
+makeShelf(-4.45,-2.4,Math.PI/2);makeShelf(4.45,-2.4,-Math.PI/2);
+makeShelf(-2.9,-5.85,0);makeShelf(2.9,-5.85,0);
+// Fireplace centered on right rear wall
+const fire=new THREE.Group();fire.position.set(4.95,0,-4.65);room.add(fire);
+box(fire,1.4,1.9,.55,stone,0,.98,0);box(fire,1.02,1.22,.12,darkOak,0,.75,.32);box(fire,.9,.95,.08,new THREE.MeshStandardMaterial({color:0x160d08,emissive:0x5a2309,emissiveIntensity:.55}),0,.68,.4);
+box(fire,1.65,.18,.72,oakLight,0,1.98,0);box(fire,1.3,.12,.12,brass,0,1.78,.39);
+for(let i=0;i<5;i++){const flame=new THREE.Mesh(new THREE.ConeGeometry(.11+(i%2)*.04,.5+(i%3)*.1,7),new THREE.MeshBasicMaterial({color:[0xff9c35,0xffd06b,0xe65b20][i%3]}));flame.position.set(-.28+i*.14,.55,.49);flame.rotation.z=(i-2)*.14;fire.add(flame)}
+const fireLight=light(0xff9a45,2.1,[4.5,1.1,-3.9],5);
+// Sofa and lounge area
+const sofa=new THREE.Group();sofa.position.set(-.15,0,1.2);sofa.rotation.y=Math.PI;room.add(sofa);
+box(sofa,3.1,.45,1.05,darkOak,0,.42,0);box(sofa,3.05,.55,.3,cream,0,.88,-.36);box(sofa,3.1,.45,.28,cream,0,.62,.42);
+for(let x of [-1.4,1.4]){box(sofa,.35,.85,1.05,oakLight,x,.7,0);box(sofa,.32,.5,.84,cream,x,.98,-.04)}
+for(let x of [-.92,-.3,.42,.98]){const p=box(sofa,.58,.48,.18,x,1.02,-.42,[cream,rose,sage][Math.abs(Math.round(x*2))%3]);p.rotation.z=(x-.2)*.08}
+box(room,2.8,.08,1.25,oakLight,0,.45,-.05); // low coffee table
+for(let x of [-1.1,1.1])for(let z of [-.45,.45])box(room,.09,.42,.09,darkOak,x,.22,z-.05);
+const rug=box(room,4.6,.035,3.3,new THREE.MeshStandardMaterial({color:0x9b8064,roughness:1}),0,.02,.25,false);
+// armchair reading corner
+function chair(x,z,rot){const c=new THREE.Group();c.position.set(x,0,z);c.rotation.y=rot;room.add(c);box(c,1.25,.28,1.1,darkOak,0,.42,0);box(c,1.12,.25,.95,rose,0,.68,.05);box(c,1.2,1.05,.22,rose,0,1.05,-.42);for(let s of [-1,1])box(c,.2,.65,1,oakLight,s*.58,.68,.02);for(let s of [-.42,.42])box(c,.12,.45,.12,darkOak,s,.22,.36);return c}
+chair(-3.25,1.65,-.45);
+// Reading lamp and lanterns
+cylinder(room,.055,.07,1.25,brass,-3.95,1.05,1.2);sphere(room,.24,cream,-3.95,1.75,1.2);light(0xffd49a,1.1,[-3.95,1.8,1.2],4);
+// Window seat
+box(room,3.45,.38,.72,oakLight,0,.56,-5.65);box(room,3.25,.18,.58,cream,0,.82,-5.63);
+for(let x of [-1.2,-.4,.4,1.2]){const c=box(room,.62,.23,.18,rose,x,.98,-5.68);c.rotation.z=(x-.1)*.025}
+// Side tables and little decor
+cylinder(room,.38,.4,.12,oakLight,2.2,.65,2.35,32);cylinder(room,.07,.08,.65,darkOak,2.2,.32,2.35);
+cylinder(room,.12,.12,.03,brass,2.2,.74,2.35,24);
+for(let i=0;i<3;i++){const stem=cylinder(room,.012,.014,.42,sage,2.2+(i-1)*.09,1.02,2.35,6);stem.rotation.z=(i-1)*.25;sphere(room,.07,rose,2.2+(i-1)*.12,1.24,2.35)}
+// Ceiling pendant
+cylinder(room,.025,.025,.75,brass,0,3.15,-1,12);sphere(room,.2,brass,0,2.72,-1);const pendant=new THREE.Mesh(new THREE.SphereGeometry(.32,20,16),new THREE.MeshStandardMaterial({color:0xffd9a0,emissive:0xffb95d,emissiveIntensity:.75,roughness:.25}));pendant.position.set(0,2.42,-1);room.add(pendant);light(0xffc77e,1.45,[0,2.35,-1],8);
+// Wall lamps
+for(let x of [-4.8,4.8]){box(room,.24,.32,.16,brass,x,2.35,-2.3);sphere(room,.13,new THREE.MeshStandardMaterial({color:0xffd8a0,emissive:0xffb75a,emissiveIntensity:1}),x,2.35,-2.42);light(0xffc77e,.75,[x,2.35,-2.55],4)}
+// Ambient / daylight balance
+const hemi=new THREE.HemisphereLight(0xffe8c7,0x514033,1.35);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffd7a2,2.2);sun.position.set(-4,7,4);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-8;sun.shadow.camera.right=8;sun.shadow.camera.top=8;sun.shadow.camera.bottom=-8;scene.add(sun);
+// Warm candle accents
+for(const [x,z] of [[-2.8,-4.9],[2.8,-4.9]]){cylinder(room,.09,.11,.2,brass,x,.14,z,16);sphere(room,.035,new THREE.MeshBasicMaterial({color:0xffc36b}),x,.28,z);light(0xffa94d,.35,[x,.4,z],2)}
+// A few floating dust motes, kept subtle
+const dustGeo=new THREE.BufferGeometry(),dustN=140,dustPos=new Float32Array(dustN*3);
+for(let i=0;i<dustN;i++){dustPos[i*3]=(Math.random()-.5)*9;dustPos[i*3+1]=Math.random()*3;dustPos[i*3+2]=(Math.random()-.5)*9-1}
+dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPos,3));const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xf5dcae,size:.025,transparent:true,opacity:.42}));room.add(dust);
+loading.textContent='Room ready';
+const startPosition=new THREE.Vector3(0,2.45,8.9),startTarget=new THREE.Vector3(0,1.65,-1.1);
+let entered=false,evening=false;document.querySelector('#enter').addEventListener('click',()=>{entered=true;document.querySelector('#veil').classList.add('hide');document.querySelector('#hud').classList.add('ready');loading.style.display='none';});
+document.querySelector('#reset').addEventListener('click',()=>{camera.position.copy(startPosition);controls.target.copy(startTarget);controls.update()});
+document.querySelector('#light').addEventListener('click',e=>{evening=!evening;scene.background.set(evening?0x30231d:0x9a8873);scene.fog.color.set(evening?0x30231d:0x9a8873);hemi.intensity=evening?.72:1.35;sun.intensity=evening?.45:2.2;fireLight.intensity=evening?3.2:2.1;e.currentTarget.textContent=evening?'Daylight':'Evening light'});
+document.querySelector('#full').addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()});
+// Simple keyboard walking; orbit controls remain available for mouse/touch.
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);controls.update();const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).normalize();const move=new THREE.Vector3();if(keys.w||keys.arrowup)move.add(forward);if(keys.s||keys.arrowdown)move.sub(forward);if(keys.d||keys.arrowright)move.add(right);if(keys.a||keys.arrowleft)move.sub(right);if(move.lengthSq()){move.normalize().multiplyScalar(dt*2.3);camera.position.add(move);controls.target.add(move);camera.position.x=THREE.MathUtils.clamp(camera.position.x,-4.9,4.9);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-6.1,4.5)}
+const p=dust.geometry.attributes.position;for(let i=0;i<dustN;i++){p.array[i*3+1]+=.0018;if(p.array[i*3+1]>3)p.array[i*3+1]=.1}p.needsUpdate=true;renderer.render(scene,camera)}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
+</script>
+</body></html>
